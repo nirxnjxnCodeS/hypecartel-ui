@@ -18,9 +18,10 @@ $$('.sw').forEach(b=>b.addEventListener('click',()=>{
 try{const a=localStorage.getItem('hc-acc');if(a&&accents[a])$(`.sw[data-acc="${a}"]`).click()}catch(e){}
 
 /* intro */
+document.body.classList.add('intro');
 const pre=$('#pre'),stack=$('#stack'),mini=$('#mini');
 const D=2000; // counter duration in ms
-mini.innerHTML=[...'HYPECARTEL'].map((c,i)=>`<span class="m"><span style="--i:${i}">${c}</span></span>`).join('')+'<i class="reg">✦</i><span class="pre-count" id="count">000</span>';
+mini.innerHTML='<span class="mw">'+[...'HYPECARTEL'].map((c,i)=>`<span class="m"><span style="--i:${i}">${c}</span></span>`).join('')+'</span><i class="reg">✦</i><span class="pre-count" id="count">000</span>';
 const count=$('#count');
 const deck=[['p','assets/img/hoodie.jpg'],['c','assets/img/tee.jpg','var(--red)'],['p','assets/img/lookbook-hero.jpg'],['p','assets/img/cap.jpg'],['c','assets/img/cargo-pant.jpg','var(--ink)'],['p','assets/img/lookbook-interior.jpg'],['p','assets/img/packaging.jpg'],['c','assets/img/hoodie.jpg','var(--red)'],['p','assets/img/lookbook-store.jpg'],['p','assets/img/tee.jpg']];
 const cards=deck.map((d,k)=>{const el=document.createElement('div');el.className='sc'+(d[0]==='c'?' c':'');
@@ -31,9 +32,8 @@ const cards=deck.map((d,k)=>{const el=document.createElement('div');el.className
 let done=false;
 function finish(){ if(done)return; done=true; count.textContent='100';
   pre.classList.add('leaving');
-  setTimeout(()=>pre.classList.add('out'),420);
-  setTimeout(()=>{document.body.classList.add('go');pre.setAttribute('aria-hidden','true')},700);
-  setTimeout(()=>pre.remove(),1400); startCycle(); }
+  setTimeout(()=>{document.body.classList.add('go');pre.setAttribute('aria-hidden','true')},380);
+  setTimeout(()=>{pre.remove();document.body.classList.remove('intro')},1700); startCycle(); }
 if(reduce){finish()}
 else{
   requestAnimationFrame(()=>requestAnimationFrame(()=>pre.classList.add('ready')));
