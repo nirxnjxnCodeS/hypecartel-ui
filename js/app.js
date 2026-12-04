@@ -8,22 +8,13 @@ const root=document.documentElement;
 /* grain */
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');const d=x.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);$('#grain').style.backgroundImage=`url(${c.toDataURL()})`}catch(e){}
 
-/* accent swatches */
-const accents={yellow:'var(--yellow)',cyan:'var(--cyan)',red:'var(--red)',purple:'var(--purple)'};
-$$('.sw').forEach(b=>b.addEventListener('click',()=>{
-  root.style.setProperty('--accent',accents[b.dataset.acc]);
-  $$('.sw').forEach(s=>s.setAttribute('aria-pressed',s===b));
-  try{localStorage.setItem('hc-acc',b.dataset.acc)}catch(e){}
-}));
-try{const a=localStorage.getItem('hc-acc');if(a&&accents[a])$(`.sw[data-acc="${a}"]`).click()}catch(e){}
-
 /* intro */
 document.body.classList.add('intro');
 const pre=$('#pre'),stack=$('#stack'),mini=$('#mini');
 const D=2000; // counter duration in ms
 mini.innerHTML='<span class="mw">'+[...'HYPECARTEL'].map((c,i)=>`<span class="m"><span style="--i:${i}">${c}</span></span>`).join('')+'</span><i class="reg">✦</i><span class="pre-count" id="count">000</span>';
 const count=$('#count');
-const deck=[['p','assets/img/hoodie.jpg'],['c','assets/img/tee.jpg','var(--red)'],['p','assets/img/lookbook-hero.jpg'],['p','assets/img/cap.jpg'],['c','assets/img/cargo-pant.jpg','var(--ink)'],['p','assets/img/lookbook-interior.jpg'],['p','assets/img/packaging.jpg'],['c','assets/img/hoodie.jpg','var(--red)'],['p','assets/img/lookbook-store.jpg'],['p','assets/img/tee.jpg']];
+const deck=[['p','assets/img/hoodie.jpg'],['c','assets/img/tee.jpg','var(--ash)'],['p','assets/img/lookbook-hero.jpg'],['p','assets/img/cap.jpg'],['c','assets/img/cargo-pant.jpg','var(--ink)'],['p','assets/img/lookbook-interior.jpg'],['p','assets/img/packaging.jpg'],['c','assets/img/hoodie.jpg','var(--ink)'],['p','assets/img/lookbook-store.jpg'],['p','assets/img/tee.jpg']];
 const cards=deck.map((d,k)=>{const el=document.createElement('div');el.className='sc'+(d[0]==='c'?' c':'');
   const r=(k===deck.length-1?-1.5:(Math.random()*16-8)).toFixed(1),x=(Math.random()*16-8).toFixed(0),y=(Math.random()*12-6).toFixed(0);
   el.style.cssText=`--r:${r}deg;--x:${x}px;--y:${y}px;--k:${deck.length-k};z-index:${k}`;
