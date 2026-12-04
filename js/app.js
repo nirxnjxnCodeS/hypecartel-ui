@@ -17,26 +17,37 @@ $$('.sw').forEach(b=>b.addEventListener('click',()=>{
 }));
 try{const a=localStorage.getItem('hc-acc');if(a&&accents[a])$(`.sw[data-acc="${a}"]`).click()}catch(e){}
 
-/* preloader */
-const pre=$('#pre'),count=$('#count'),flick=$('#flick'),coords=$('#coords');
-const flickImgs=['assets/img/hoodie.jpg','assets/img/tee.jpg','assets/img/cargo-pant.jpg','assets/img/cap.jpg','assets/img/lookbook-hero.jpg'];
-const target='34.0522° N, 118.2437° W', glyphs='0123456789#%&@$/+<>';
+/* intro */
+const pre=$('#pre'),stack=$('#stack'),mini=$('#mini');
+const D=2000; // counter duration in ms
+mini.innerHTML=[...'HYPECARTEL'].map((c,i)=>`<span class="m"><span style="--i:${i}">${c}</span></span>`).join('')+'<i class="reg">✦</i><span class="pre-count" id="count">000</span>';
+const count=$('#count');
+const deck=[['p','assets/img/hoodie.jpg'],['c','assets/img/tee.jpg','var(--red)'],['p','assets/img/lookbook-hero.jpg'],['p','assets/img/cap.jpg'],['c','assets/img/cargo-pant.jpg','var(--ink)'],['p','assets/img/lookbook-interior.jpg'],['p','assets/img/packaging.jpg'],['c','assets/img/hoodie.jpg','var(--red)'],['p','assets/img/lookbook-store.jpg'],['p','assets/img/tee.jpg']];
+const cards=deck.map((d,k)=>{const el=document.createElement('div');el.className='sc'+(d[0]==='c'?' c':'');
+  const r=(k===deck.length-1?-1.5:(Math.random()*16-8)).toFixed(1),x=(Math.random()*16-8).toFixed(0),y=(Math.random()*12-6).toFixed(0);
+  el.style.cssText=`--r:${r}deg;--x:${x}px;--y:${y}px;--k:${deck.length-k};z-index:${k}`;
+  if(d[0]==='c'){el.style.background=d[2];el.innerHTML=`<i style="background-image:url(${d[1]})"></i>`}else el.style.backgroundImage=`url(${d[1]})`;
+  stack.appendChild(el);return el});
 let done=false;
-function finish(){ if(done)return; done=true; pre.classList.add('out'); setTimeout(()=>{document.body.classList.add('go');pre.setAttribute('aria-hidden','true')},250); setTimeout(()=>pre.remove(),1100); startCycle(); }
-if(reduce){count.firstChild.textContent='100';finish()}
+function finish(){ if(done)return; done=true; count.textContent='100';
+  pre.classList.add('leaving');
+  setTimeout(()=>pre.classList.add('out'),420);
+  setTimeout(()=>{document.body.classList.add('go');pre.setAttribute('aria-hidden','true')},700);
+  setTimeout(()=>pre.remove(),1400); startCycle(); }
+if(reduce){finish()}
 else{
-  const t0=performance.now(),D=1900; let fi=0,lastF=0;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>pre.classList.add('ready')));
+  const t0=performance.now();
   (function tick(t){
     if(done)return;
-    const p=Math.min(1,(t-t0)/D), e=1-Math.pow(1-p,3);
-    const n=Math.floor(e*100); count.firstChild.textContent=String(n).padStart(3,'0');
-    const reveal=Math.floor(p*target.length*1.15);
-    coords.textContent=[...target].map((ch,i)=>i<reveal||ch===' '?ch:glyphs[Math.random()*glyphs.length|0]).join('');
-    if(t-lastF>130){flick.style.backgroundImage=`url(${flickImgs[fi++%flickImgs.length]})`;lastF=t}
-    if(p<1)requestAnimationFrame(tick);else{count.firstChild.textContent='100';coords.textContent=target;setTimeout(finish,280)}
+    const p=Math.min(1,Math.max(0,(t-t0)/D));
+    count.textContent=String(Math.floor(p*100)).padStart(3,'0');
+    const n=Math.min(cards.length,Math.floor(p*cards.length)+1);
+    for(let i=0;i<n;i++)cards[i].classList.add('in');
+    if(p<1)requestAnimationFrame(tick);else{count.textContent='100';setTimeout(finish,300)}
   })(t0);
   pre.addEventListener('click',finish);
-  setTimeout(finish,3400); // safety net if rAF is throttled
+  setTimeout(finish,D+1800); // safety net if rAF is throttled
 }
 
 /* hero slides */
