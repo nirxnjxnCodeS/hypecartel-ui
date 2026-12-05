@@ -154,131 +154,222 @@ if(!reduce&&'IntersectionObserver'in window){
 /* ===== build your wall ===== */
 (()=>{
 const wall=$('#wallCanvas'); if(!wall)return;
-const tray=$('#trayList'), empty=$('#wallEmpty');
-const INK='#0E0E0D',BONE='#E9E5DD',Y='#FFD100',MUT='#8A867E';
-const D='font-family:Archivo,Arial Black,sans-serif;';
-const M='font-family:JetBrains Mono,ui-monospace,monospace;';
-const heroURL=(()=>{const m=(slides[0].style.backgroundImage||'').match(/url\("?(.*?)"?\)$/);return m?m[1]:''})();
-const hoodieURL=($('.c1 .b')||{}).src||'';
-const bars=(x,y,h)=>{let s='',xx=x;[2,1,3,1,1,2,1,3,2,1,1,2,3,1,2].forEach((w,i)=>{if(i%2===0)s+=`<rect x="${xx}" y="${y}" width="${w}" height="${h}" fill="currentColor"/>`;xx+=w+1});return s};
-const star=(x,y,r,c)=>`<path d="M${x} ${y-r} C${x+r*.18} ${y-r*.18} ${x+r*.18} ${y-r*.18} ${x+r} ${y} C${x+r*.18} ${y+r*.18} ${x+r*.18} ${y+r*.18} ${x} ${y+r} C${x-r*.18} ${y+r*.18} ${x-r*.18} ${y+r*.18} ${x-r} ${y} C${x-r*.18} ${y-r*.18} ${x-r*.18} ${y-r*.18} ${x} ${y-r}Z" fill="${c}"/>`;
-const T=(x,y,size,len,txt,fill,extra='')=>`<text x="${x}" y="${y}" textLength="${len}" lengthAdjust="spacingAndGlyphs" style="${D}font-size:${size}px;font-weight:900;font-style:italic;${extra}" fill="${fill}">${txt}</text>`;
-const Tm=(x,y,size,txt,fill,anchor='start')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" style="${M}font-size:${size}px;letter-spacing:1px" fill="${fill}">${txt}</text>`;
-const P=(inner)=>`<svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
-const ART={
- p1:()=>P(`<rect width="300" height="420" fill="${INK}"/>${Tm(20,34,9,'TX-001 / POSTER 01',MUT)}${star(262,52,16,Y)}${T(18,170,96,190,'OWN',BONE)}${T(18,252,96,140,'THE',BONE)}${T(18,330,80,264,'CULTURE.',BONE)}<g color="${MUT}">${bars(206,374,22)}</g>${Tm(20,392,9,'HYPECARTEL.COM',MUT)}`),
- p2:()=>P(`<rect width="300" height="420" fill="${BONE}"/>${Tm(20,34,9,'34.0522° N · 118.2437° W',INK)}<g stroke="${INK}" fill="none"><circle cx="150" cy="182" r="88" stroke-width="7"/><circle cx="150" cy="182" r="46" stroke-width="2"/><path d="M150 76v52M150 236v52M44 182h52M204 182h52" stroke-width="7"/></g><circle cx="150" cy="182" r="7" fill="${Y}" stroke="${INK}" stroke-width="2"/>${T(20,340,52,262,'ALL EYES',INK)}${T(20,392,52,190,'ON US.',INK)}`),
- p3:()=>{let g='';for(let i=1;i<10;i++)g+=`<path d="M${i*30} 0v420" stroke="${INK}" stroke-opacity=".12"/>`;for(let i=1;i<14;i++)g+=`<path d="M0 ${i*30}h300" stroke="${INK}" stroke-opacity=".12"/>`;return P(`<rect width="300" height="420" fill="${Y}"/>${g}${Tm(20,34,9,'SIGNAL ORIGIN',INK)}${T(16,210,120,268,'34.05',INK)}${T(18,268,56,120,'°N',INK)}${T(18,372,56,262,'118.24°W',INK)}${Tm(20,400,9,'HC / LA / EST. 2024',INK)}`)},
- p4:()=>P(`<rect width="300" height="420" fill="${INK}"/><image href="${heroURL}" x="-150" y="0" width="600" height="420" preserveAspectRatio="xMidYMid slice"/><rect y="250" width="300" height="170" fill="${INK}" opacity=".55"/>${Tm(20,34,9,'TX-001 · LOOKBOOK',BONE)}${T(18,350,84,264,'SIGNAL',BONE)}${Tm(20,392,9,'ALL EYES ON US.',BONE)}`),
- p5:()=>P(`<rect width="300" height="420" fill="#2A2926"/>${Tm(20,34,9,'MONOGRAM / 05',MUT)}${T(26,270,230,248,'HC',BONE)}${star(250,300,12,Y)}${Tm(20,392,9,'HYPECARTEL',MUT)}`),
- f1:()=>`<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="420" height="260" fill="${INK}"/><rect x="0" y="0" width="14" height="260" fill="#1d1c1a"/><circle cx="7" cy="18" r="4" fill="${MUT}"/><circle cx="7" cy="242" r="4" fill="${MUT}"/>${T(44,128,100,300,'HYPE',BONE)}${T(44,218,100,330,'CARTEL',BONE)}${star(372,58,18,Y)}${Tm(44,246,9,'FLAG 01 · 90 × 150 CM',MUT)}</svg>`,
- f2:()=>{let c='';for(let r=0;r<6;r++)for(let k=0;k<10;k++)if((r+k)%2===0)c+=`<rect x="${14+k*40.6}" y="${r*43.4}" width="40.6" height="43.4" fill="${INK}"/>`;return `<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="420" height="260" fill="${BONE}"/>${c}<rect x="0" y="0" width="14" height="260" fill="#cfcac0"/><circle cx="7" cy="18" r="4" fill="${MUT}"/><circle cx="7" cy="242" r="4" fill="${MUT}"/><circle cx="217" cy="130" r="74" fill="${INK}" stroke="${BONE}" stroke-width="5"/>${T(160,162,88,118,'HC',BONE)}${star(262,92,10,Y)}</svg>`},
- v1:()=>vinyl(Y,INK,'HYPE CARTEL','TX-001 · SIDE A'),
- v2:()=>vinyl(BONE,INK,'ALL EYES','ON US · SIDE B'),
- s1:()=>`<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><polygon points="88,6 212,6 294,88 294,212 212,294 88,294 6,212 6,88" fill="${INK}"/><polygon points="94,20 206,20 280,94 280,206 206,280 94,280 20,206 20,94" fill="none" stroke="${BONE}" stroke-width="6"/>${T(50,140,74,200,'ON',BONE,'font-style:normal')}${T(50,218,74,200,'AIR',BONE,'font-style:normal')}<circle cx="236" cy="98" r="9" fill="${Y}"/>${Tm(150,256,10,'HC SIGN 01',MUT,'middle')}</svg>`
-};
-function vinyl(lab,ink,a,b){let g='';for(let r=62;r<=140;r+=6)g+=`<circle cx="150" cy="150" r="${r}" fill="none" stroke="#fff" stroke-opacity="${r%12?0.05:0.09}"/>`;
- return `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="150" cy="150" r="148" fill="#090909"/>${g}<path d="M60 60 A128 128 0 0 1 150 22" stroke="#fff" stroke-opacity=".18" stroke-width="10" fill="none"/><circle cx="150" cy="150" r="54" fill="${lab}"/><text x="150" y="140" text-anchor="middle" style="${D}font-size:15px;font-weight:900;font-style:italic" fill="${ink}">${a}</text><text x="150" y="176" text-anchor="middle" style="${M}font-size:8px;letter-spacing:1px" fill="${ink}">${b}</text><circle cx="150" cy="150" r="5" fill="#1b1a18"/></svg>`}
+const WW=400, FLOOR=244, CEIL_GAP=8, GAP=6;            // wall is 4.0 × 2.5 m, units are cm
+const INK='#0E0E0D',BONE='#E9E5DD',Y='#FFD100',MUT='#8A867E',ASH='#2A2926';
+const D='font-family:Archivo,Arial Black,sans-serif;', M='font-family:JetBrains Mono,ui-monospace,monospace;';
 
-const ITEMS=[
- {id:'p1',t:'poster',n:'Own The Culture',sub:'A2 poster',p:22,w:13},
- {id:'p2',t:'poster',n:'All Eyes',sub:'A2 poster',p:22,w:13},
- {id:'p3',t:'poster',n:'Signal Origin',sub:'A2 poster',p:24,w:13},
- {id:'p4',t:'poster',n:'Lookbook 01',sub:'A2 photo print',p:26,w:13},
- {id:'p5',t:'poster',n:'Monogram',sub:'A3 poster',p:18,w:10},
- {id:'f1',t:'flag',n:'Wordmark Flag',sub:'90 × 150 cm',p:34,w:24},
- {id:'f2',t:'flag',n:'Checker Flag',sub:'90 × 150 cm',p:38,w:24},
- {id:'v1',t:'vinyl',n:'TX-001 Side A',sub:'12" vinyl decor',p:28,w:13},
- {id:'v2',t:'vinyl',n:'All Eyes Side B',sub:'12" vinyl decor',p:28,w:13},
- {id:'s1',t:'sign',n:'On Air Sign',sub:'Metal sign, 30 cm',p:42,w:11}
+/* photo sources -> blob URLs so repeated pieces stay light */
+function blobURL(u){try{if(!u||!u.startsWith('data:'))return u;const [h,b]=u.split(',');const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:(h.match(/data:(.*?);/)||[])[1]||'image/jpeg'}))}catch(e){return u}}
+const bg=el=>{const m=((el&&el.style.backgroundImage)||'').match(/url\("?(.*?)"?\)$/);return m?m[1]:''};
+const IMG={hero:blobURL(bg(slides[0])),interior:blobURL(bg(slides[1])),store:blobURL(bg(slides[2])),hoodie:blobURL(($('.c1 .b')||{}).src),tee:blobURL(($('.c2 .b')||{}).src),cap:blobURL(($('.c4 .b')||{}).src)};
+
+/* svg helpers */
+const bars=(x,y,h,c,k=1)=>{let s='',xx=x;[2,1,3,1,1,2,1,3,2,1,1,2,3,1,2,1,2].forEach((w,i)=>{if(i%2===0)s+=`<rect x="${xx}" y="${y}" width="${w*k}" height="${h}" fill="${c}"/>`;xx+=(w+1)*k});return s};
+const star=(x,y,r,c)=>{const q=r*.18;return `<path d="M${x} ${y-r}C${x+q} ${y-q} ${x+q} ${y-q} ${x+r} ${y}C${x+q} ${y+q} ${x+q} ${y+q} ${x} ${y+r}C${x-q} ${y+q} ${x-q} ${y+q} ${x-r} ${y}C${x-q} ${y-q} ${x-q} ${y-q} ${x} ${y-r}Z" fill="${c}"/>`};
+const T=(x,y,s,len,t,f,x2='')=>`<text x="${x}" y="${y}" textLength="${len}" lengthAdjust="spacingAndGlyphs" style="${D}font-size:${s}px;font-weight:900;font-style:italic;${x2}" fill="${f}">${t}</text>`;
+const Tm=(x,y,s,t,f,a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="${M}font-size:${s}px;letter-spacing:1px" fill="${f}">${t}</text>`;
+const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+const P=i=>svg(300,420,i), Q=i=>svg(300,300,i), FL=i=>svg(420,252,i);
+const photo=(u,w,h)=>u?`<image href="${u}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`:'';
+const grid=(w,h,c,o)=>{let g='';for(let i=30;i<w;i+=30)g+=`<path d="M${i} 0v${h}" stroke="${c}" stroke-opacity="${o}"/>`;for(let i=30;i<h;i+=30)g+=`<path d="M0 ${i}h${w}" stroke="${c}" stroke-opacity="${o}"/>`;return g};
+function vinyl(lab,ink,a,b){let g='';for(let r=62;r<=140;r+=6)g+=`<circle cx="150" cy="150" r="${r}" fill="none" stroke="#fff" stroke-opacity="${r%12?0.05:0.1}"/>`;
+ return Q(`<circle cx="150" cy="150" r="148" fill="#090909"/>${g}<path d="M60 60A128 128 0 0 1 150 22" stroke="#fff" stroke-opacity=".18" stroke-width="10" fill="none"/><circle cx="150" cy="150" r="54" fill="${lab}"/><text x="150" y="142" text-anchor="middle" style="${D}font-size:15px;font-weight:900;font-style:italic" fill="${ink}">${a}</text><text x="150" y="174" text-anchor="middle" style="${M}font-size:8px;letter-spacing:1px" fill="${ink}">${b}</text><circle cx="150" cy="150" r="5" fill="#1b1a18"/>`)}
+function checker(w,h,n,m,x0=0){let c='';const cw=(w-x0)/n,ch=h/m;for(let r=0;r<m;r++)for(let k=0;k<n;k++)if((r+k)%2===0)c+=`<rect x="${x0+k*cw}" y="${r*ch}" width="${cw}" height="${ch}" fill="${INK}"/>`;return c}
+
+/* designs (placeholders in the house style) */
+const DES=[
+ {id:'p1',cat:'poster',n:'Own The Culture',a:()=>P(`<rect width="300" height="420" fill="${INK}"/>${Tm(20,34,9,'TX-001 / POSTER 01',MUT)}${star(262,52,16,Y)}${T(18,170,96,190,'OWN',BONE)}${T(18,252,96,140,'THE',BONE)}${T(18,330,80,264,'CULTURE.',BONE)}${bars(206,374,22,MUT)}${Tm(20,392,9,'HYPECARTEL.COM',MUT)}`)},
+ {id:'p2',cat:'poster',n:'All Eyes',a:()=>P(`<rect width="300" height="420" fill="${BONE}"/>${Tm(20,34,9,'34.0522° N · 118.2437° W',INK)}<g stroke="${INK}" fill="none"><circle cx="150" cy="182" r="88" stroke-width="7"/><circle cx="150" cy="182" r="46" stroke-width="2"/><path d="M150 76v52M150 236v52M44 182h52M204 182h52" stroke-width="7"/></g><circle cx="150" cy="182" r="7" fill="${Y}" stroke="${INK}" stroke-width="2"/>${T(20,340,52,262,'ALL EYES',INK)}${T(20,392,52,190,'ON US.',INK)}`)},
+ {id:'p3',cat:'poster',n:'Signal Origin',a:()=>P(`<rect width="300" height="420" fill="${Y}"/>${grid(300,420,INK,.12)}${Tm(20,34,9,'SIGNAL ORIGIN',INK)}${T(16,210,120,268,'34.05',INK)}${T(18,268,56,120,'°N',INK)}${T(18,372,56,262,'118.24°W',INK)}${Tm(20,400,9,'HC / LA / EST. 2024',INK)}`)},
+ {id:'p4',cat:'poster',n:'Lookbook 01',a:()=>P(`<rect width="300" height="420" fill="${INK}"/>${photo(IMG.hero,300,420)}<rect y="262" width="300" height="158" fill="${INK}" opacity=".6"/>${Tm(20,34,9,'TX-001 · LOOKBOOK',BONE)}${T(18,350,84,264,'SIGNAL',BONE)}${Tm(20,392,9,'ALL EYES ON US.',BONE)}`)},
+ {id:'p5',cat:'poster',n:'Monogram',a:()=>P(`<rect width="300" height="420" fill="${ASH}"/>${Tm(20,34,9,'MONOGRAM / 05',MUT)}${T(26,270,230,248,'HC',BONE)}${star(250,300,12,Y)}${Tm(20,392,9,'HYPECARTEL',MUT)}`)},
+ {id:'p6',cat:'poster',n:'Flagship',a:()=>P(`<rect width="300" height="420" fill="${INK}"/>${photo(IMG.interior,300,420)}<rect y="300" width="300" height="120" fill="${INK}"/>${T(18,366,68,264,'FLAGSHIP',BONE)}${Tm(20,396,9,'HC STORE · OPEN LATE',MUT)}`)},
+ {id:'p7',cat:'poster',n:'Back Print',a:()=>P(`<rect width="300" height="420" fill="${INK}"/>${photo(IMG.hoodie,300,420)}<rect x="16" y="16" width="112" height="22" fill="${INK}"/>${Tm(24,31,9,'TX-001 / BACK',BONE)}${star(272,392,12,Y)}`)},
+ {id:'p8',cat:'poster',n:'Scan The Culture',a:()=>P(`<rect width="300" height="420" fill="${BONE}"/>${Tm(20,34,9,'HC-001 / BARCODE',INK)}${bars(26,90,190,INK,4.6)}${T(20,348,70,260,'HC-001',INK)}${Tm(20,392,9,'SCAN THE CULTURE',INK)}`)},
+ {id:'p9',cat:'poster',n:'Worldwide',a:()=>P(`<rect width="300" height="420" fill="${INK}"/>${Tm(20,34,9,'GLOBAL SIGNAL',MUT)}<g fill="none" stroke="${Y}" stroke-width="2.5"><circle cx="150" cy="180" r="102"/><ellipse cx="150" cy="180" rx="52" ry="102"/><ellipse cx="150" cy="180" rx="86" ry="102"/><path d="M48 180h204M62 128h176M62 232h176"/></g>${T(20,350,58,262,'WORLDWIDE',BONE)}${Tm(20,392,9,'EST. 2024 · ALL TIME ZONES',MUT)}`)},
+ {id:'p10',cat:'poster',n:'Static',a:()=>P(`<rect width="300" height="420" fill="${INK}"/>${photo(IMG.cap,300,420)}${T(18,396,92,264,'STATIC',BONE)}${Tm(20,34,9,'TX-001 · FIELD NOTES',BONE)}`)},
+ {id:'p11',cat:'poster',n:'Est. 24',a:()=>P(`<rect width="300" height="420" fill="${Y}"/>${T(22,90,44,100,'EST.',INK)}${T(14,330,280,272,'24',INK)}${Tm(20,392,9,'HYPECARTEL · SINCE 2024',INK)}`)},
+ {id:'p12',cat:'poster',n:'Open Late',a:()=>P(`<rect width="300" height="420" fill="${INK}"/>${photo(IMG.store,300,420)}<rect y="0" width="300" height="96" fill="${INK}" opacity=".7"/>${T(18,72,62,264,'OPEN LATE',BONE)}${Tm(20,404,9,'HC FLAGSHIP · 34.05° N',BONE)}`)},
+ {id:'l1',cat:'sleeve',n:'TX-001 Sleeve',a:()=>Q(`<rect width="300" height="300" fill="${Y}"/>${T(16,170,170,180,'TX',INK)}${T(18,268,96,264,'001',INK)}${Tm(20,30,9,'SIDE A · 33 RPM',INK)}`)},
+ {id:'l2',cat:'sleeve',n:'Crosshair Sleeve',a:()=>Q(`<rect width="300" height="300" fill="${BONE}"/><g stroke="${INK}" fill="none" stroke-width="6"><circle cx="150" cy="150" r="86"/><path d="M150 40v60M150 200v60M40 150h60M200 150h60"/></g><circle cx="150" cy="150" r="8" fill="${Y}" stroke="${INK}" stroke-width="2"/>${Tm(20,284,9,'ALL EYES ON US',INK)}`)},
+ {id:'l3',cat:'sleeve',n:'Star Sleeve',a:()=>Q(`<rect width="300" height="300" fill="${INK}"/>${star(150,140,92,Y)}${T(20,282,40,70,'HC',BONE)}${Tm(280,30,9,'003',MUT,'end')}`)},
+ {id:'l4',cat:'sleeve',n:'Side B Sleeve',a:()=>Q(`<rect width="300" height="300" fill="${INK}"/>${photo(IMG.tee,300,300)}<rect y="262" width="300" height="38" fill="${INK}"/>${Tm(16,286,10,'SIDE B · STATIC TEE',BONE)}`)},
+ {id:'l5',cat:'sleeve',n:'Monogram Sleeve',a:()=>Q(`<rect width="300" height="300" fill="${ASH}"/>${T(30,210,170,240,'HC',BONE)}${star(256,60,12,Y)}`)},
+ {id:'l6',cat:'sleeve',n:'Checker Sleeve',a:()=>Q(`<rect width="300" height="300" fill="${BONE}"/>${checker(300,300,6,6)}<rect x="90" y="110" width="120" height="80" fill="${INK}" stroke="${BONE}" stroke-width="4"/>${T(108,172,58,84,'HC',BONE)}`)},
+ {id:'l7',cat:'sleeve',n:'Lookbook Sleeve',a:()=>Q(`<rect width="300" height="300" fill="${INK}"/>${photo(IMG.hero,300,300)}${T(16,280,44,268,'ALL EYES',BONE)}`)},
+ {id:'l8',cat:'sleeve',n:'Culture Sleeve',a:()=>Q(`<rect width="300" height="300" fill="${INK}"/>${T(16,100,84,140,'OWN',BONE)}${T(16,186,84,120,'THE',BONE)}${T(16,272,84,268,'CULTURE',Y)}`)},
+ {id:'v1',cat:'record',n:'TX-001 Side A',a:()=>vinyl(Y,INK,'HYPE CARTEL','TX-001 · SIDE A')},
+ {id:'v2',cat:'record',n:'All Eyes Side B',a:()=>vinyl(BONE,INK,'ALL EYES','ON US · SIDE B')},
+ {id:'v3',cat:'record',n:'Night Signal',a:()=>vinyl(ASH,Y,'NIGHT SIGNAL','FM 103.4 · HC')},
+ {id:'f1',cat:'flag',n:'Wordmark Flag',a:()=>FL(`<rect width="420" height="252" fill="${INK}"/><rect width="14" height="252" fill="#1d1c1a"/><circle cx="7" cy="18" r="4" fill="${MUT}"/><circle cx="7" cy="234" r="4" fill="${MUT}"/>${T(44,124,98,300,'HYPE',BONE)}${T(44,212,98,330,'CARTEL',BONE)}${star(372,56,18,Y)}${Tm(44,238,9,'FLAG 01 · 90 × 150 CM',MUT)}`)},
+ {id:'f2',cat:'flag',n:'Checker Flag',a:()=>FL(`<rect width="420" height="252" fill="${BONE}"/>${checker(420,252,10,6,14)}<rect width="14" height="252" fill="#cfcac0"/><circle cx="7" cy="18" r="4" fill="${MUT}"/><circle cx="7" cy="234" r="4" fill="${MUT}"/><circle cx="217" cy="126" r="72" fill="${INK}" stroke="${BONE}" stroke-width="5"/>${T(162,158,86,114,'HC',BONE)}${star(262,88,10,Y)}`)},
+ {id:'f3',cat:'flag',n:'All Eyes Flag',a:()=>FL(`<rect width="420" height="252" fill="${BONE}"/><rect width="14" height="252" fill="#cfcac0"/><circle cx="7" cy="18" r="4" fill="${MUT}"/><circle cx="7" cy="234" r="4" fill="${MUT}"/><g stroke="${INK}" fill="none" stroke-width="7"><circle cx="110" cy="126" r="70"/><path d="M110 40v44M110 168v44M24 126h44M152 126h44"/></g><circle cx="110" cy="126" r="7" fill="${Y}"/>${T(216,118,64,180,'ALL EYES',INK)}${T(216,190,64,130,'ON US.',INK)}`)},
+ {id:'s1',cat:'sign',n:'On Air Sign',a:()=>Q(`<polygon points="88,6 212,6 294,88 294,212 212,294 88,294 6,212 6,88" fill="${INK}"/><polygon points="94,20 206,20 280,94 280,206 206,280 94,280 20,206 20,94" fill="none" stroke="${BONE}" stroke-width="6"/>${T(50,140,74,200,'ON',BONE,'font-style:normal')}${T(50,218,74,200,'AIR',BONE,'font-style:normal')}<circle cx="236" cy="98" r="9" fill="${Y}"/>${Tm(150,256,10,'HC SIGN 01',MUT,'middle')}`)},
+ {id:'s2',cat:'sign',n:'Eyes Up Sign',a:()=>Q(`<circle cx="150" cy="150" r="146" fill="${Y}"/><circle cx="150" cy="150" r="128" fill="none" stroke="${INK}" stroke-width="6"/>${T(58,140,62,184,'EYES',INK,'font-style:normal')}${T(70,212,62,160,'UP',INK,'font-style:normal')}${Tm(150,250,10,'HC SIGN 02',INK,'middle')}`)}
 ];
-const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
-const SIZES=[.75,1,1.3];
-let pieces=[],sel=null,uid=0,zTop=10;
+const DI=Object.fromEntries(DES.map(d=>[d.id,d]));
+const F={A4:{w:21,h:29.7,p:12,l:'A4',cat:'poster'},A3:{w:29.7,h:42,p:18,l:'A3',cat:'poster'},A2:{w:42,h:59.4,p:24,l:'A2',cat:'poster'},A1:{w:59.4,h:84.1,p:34,l:'A1',cat:'poster'},
+ LP:{w:31.4,h:31.4,p:16,l:'12" sleeve',cat:'sleeve'},REC:{w:30,h:30,p:28,l:'12" record',cat:'record'},FLAG:{w:150,h:90,p:36,l:'Flag',cat:'flag'},SIGN:{w:30,h:30,p:42,l:'Sign',cat:'sign'}};
+const DEF={poster:'A3',sleeve:'LP',record:'REC',flag:'FLAG',sign:'SIGN'};
+const PSIZES=['A4','A3','A2','A1'];
+
+/* layouts: slots in cm around the group centre */
+const s=(f,x,y,r=0,tape=false)=>({f,x,y,r,tape});
+const row=(f,n,g=GAP,y=0)=>{const w=F[f].w,t=n*w+(n-1)*g;return Array.from({length:n},(_,i)=>s(f,-t/2+w/2+i*(w+g),y))};
+const gridL=(f,c,r,g=GAP,jit=0,tape=false)=>{const {w,h}=F[f],tw=c*w+(c-1)*g,th=r*h+(r-1)*g,o=[];for(let j=0;j<r;j++)for(let i=0;i<c;i++)o.push(s(f,-tw/2+w/2+i*(w+g)+(jit?(Math.random()-.5)*jit:0),-th/2+h/2+j*(h+g)+(jit?(Math.random()-.5)*jit:0),jit?+((Math.random()-.5)*7).toFixed(1):0,tape));return o};
+function ledge(list,g=5){const t=list.reduce((a,f)=>a+F[f].w,0)+(list.length-1)*g;let x=-t/2;return list.map(f=>{const o=s(f,x+F[f].w/2,-F[f].h/2);x+=F[f].w+g;return o})}
+const LAYOUTS=[
+ {id:'duo',n:'Duo',st:'sym',sl:()=>row('A2',2)},
+ {id:'tri',n:'Triptych',st:'sym',sl:()=>row('A2',3)},
+ {id:'g4',n:'Grid 2×2',st:'sym',sl:()=>gridL('A3',2,2)},
+ {id:'g6',n:'Grid 3×2',st:'sym',sl:()=>gridL('A3',3,2)},
+ {id:'flank',n:'Flag flanked',st:'sym',sl:()=>[s('FLAG',0,0),s('A3',-95.85,-24),s('A3',-95.85,24),s('A3',95.85,-24),s('A3',95.85,24)]},
+ {id:'stack7',n:'Centre stage',st:'sym',sl:()=>[s('A1',0,0),...[-35.7,0,35.7].flatMap(y=>[s('A4',-46.2,y),s('A4',46.2,y)])]},
+ {id:'lprow',n:'Sleeve row',st:'sym',sl:()=>row('LP',5,5)},
+ {id:'lp9',n:'Sleeves 3×3',st:'sym',sl:()=>gridL('LP',3,3,4)},
+ {id:'lp16',n:'Sleeves 4×4',st:'sym',sl:()=>gridL('LP',4,4,3)},
+ {id:'spin',n:'Spin row',st:'sym',sl:()=>row('REC',5,8)},
+ {id:'anchor',n:'Anchor',st:'asym',sl:()=>[s('A1',-25,0),s('A3',10.55,-21.05),s('LP',11.4,21.7),s('A4',41.9,-27.2)]},
+ {id:'stairs',n:'Staircase',st:'asym',sl:()=>[0,1,2,3].map(i=>s('A3',i*35.7,-i*16))},
+ {id:'ledge',n:'Ledge line',st:'asym',ledge:true,sl:()=>ledge(['A2','A3','LP','A4','A3','REC'])},
+ {id:'salon7',n:'Salon 7',st:'asym',sl:()=>[s('A1',0,0),s('A3',-56,-22),s('A4',-52,26),s('A3',56,-24),s('LP',52,22),s('A4',-95,0),s('LP',95,-5)]},
+ {id:'salon11',n:'Salon 11',st:'asym',sl:()=>[s('A1',0,0),s('A2',-62,-10),s('A4',-62,42),s('A3',58,-24),s('LP',54,22),s('REC',100,-30),s('A4',98,18),s('A4',0,-64),s('A4',-108,-30),s('LP',-108,22),s('A4',28,62)]},
+ {id:'offspin',n:'Offset spin',st:'asym',sl:()=>[s('REC',-36,-18),s('REC',0,-18),s('REC',36,-18),s('REC',-18,18),s('REC',18,18),s('REC',54,18)]},
+ {id:'tape12',n:'Tape wall',st:'col',sl:()=>gridL('A3',4,3,-3,5,true)},
+ {id:'col20',n:'Full collage',st:'col',sl:()=>gridL('A4',5,4,0,1.5,true)},
+ {id:'chaos',n:'Flag + chaos',st:'col',sl:()=>[s('FLAG',0,0,-2),s('A4',-95,-30,-6,true),s('LP',-100,28,4),s('A4',95,-35,5,true),s('SIGN',100,20,8),s('A4',62,40,6,true),s('LP',-60,-48,-5),s('A4',-30,55,3,true)]}
+];
+LAYOUTS.forEach(L=>{L.count=L.sl().length});
+function normalize(slots){const xs=slots.flatMap(q=>[q.x-F[q.f].w/2,q.x+F[q.f].w/2]),ys=slots.flatMap(q=>[q.y-F[q.f].h/2,q.y+F[q.f].h/2]);
+ const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;slots.forEach(q=>{q.x-=cx;q.y-=cy});return {w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
+
+/* furniture */
+const FURN={
+ none:{top:0,svg:''},
+ bed:{top:100,svg:`<rect x="110" y="144" width="180" height="100" rx="3" fill="var(--furn2)"/><rect x="104" y="189" width="192" height="55" rx="4" fill="var(--furn)"/><rect x="124" y="176" width="66" height="18" rx="7" fill="var(--furn2)" opacity=".9"/><rect x="210" y="176" width="66" height="18" rx="7" fill="var(--furn2)" opacity=".9"/><rect x="306" y="196" width="40" height="48" fill="var(--furn)"/><path d="M326 196v-26" stroke="var(--furn2)" stroke-width="2"/><path d="M314 170h24l-5-14h-14z" fill="var(--furn2)"/>`},
+ desk:{top:115,svg:`<rect x="128" y="167" width="144" height="5" fill="var(--furn2)"/><rect x="134" y="172" width="4" height="72" fill="var(--furn)"/><rect x="262" y="172" width="4" height="72" fill="var(--furn)"/><rect x="168" y="129" width="64" height="36" rx="2" fill="var(--furn)"/><rect x="196" y="161" width="8" height="6" fill="var(--furn)"/><path d="M252 167v-30l10-10" stroke="var(--furn)" stroke-width="2.5" fill="none"/><path d="M256 122l14 6-6 6z" fill="var(--furn)"/><rect x="178" y="178" width="44" height="40" rx="6" fill="var(--furn2)"/><rect x="196" y="218" width="8" height="20" fill="var(--furn2)"/><rect x="182" y="238" width="36" height="5" rx="2" fill="var(--furn2)"/>`},
+ couch:{top:85,svg:`<rect x="96" y="159" width="208" height="50" rx="10" fill="var(--furn2)"/><rect x="92" y="196" width="216" height="40" rx="8" fill="var(--furn)"/><rect x="86" y="182" width="22" height="54" rx="8" fill="var(--furn2)"/><rect x="292" y="182" width="22" height="54" rx="8" fill="var(--furn2)"/><rect x="104" y="236" width="6" height="8" fill="var(--furn)"/><rect x="290" y="236" width="6" height="8" fill="var(--furn)"/>`},
+ console:{top:68,svg:`<rect x="136" y="184" width="128" height="56" fill="var(--furn)"/><rect x="140" y="240" width="5" height="4" fill="var(--furn)"/><rect x="255" y="240" width="5" height="4" fill="var(--furn)"/><rect x="150" y="176" width="58" height="8" rx="1" fill="var(--furn2)"/><ellipse cx="172" cy="176" rx="18" ry="2.5" fill="#000" opacity=".6"/><path d="M200 177l-10-4" stroke="var(--furn)" stroke-width="1.5"/><rect x="104" y="168" width="26" height="76" fill="var(--furn2)"/><circle cx="117" cy="190" r="7" fill="var(--furn)"/><circle cx="117" cy="220" r="10" fill="var(--furn)"/><rect x="270" y="168" width="26" height="76" fill="var(--furn2)"/><circle cx="283" cy="190" r="7" fill="var(--furn)"/><circle cx="283" cy="220" r="10" fill="var(--furn)"/><g fill="var(--furn2)"><rect x="222" y="160" width="4" height="24"/><rect x="228" y="158" width="4" height="26"/><rect x="234" y="161" width="4" height="23"/></g>`}
+};
+let furn='bed';
+function drawFurn(){$('#furn').innerHTML=FURN[furn].svg}
+function centerY(h){const top=FURN[furn].top;let c=Math.max(145,top?top+18+h/2:145);if(c+h/2>FLOOR-CEIL_GAP)c=FLOOR-CEIL_GAP-h/2;return FLOOR-c}
+
+/* state */
+let pieces=[],sel=null,uid=0,zTop=10,cur=null,shelfEl=null;
+const pools={};
+function pick(cat){if(!pools[cat]||!pools[cat].length){pools[cat]=DES.filter(d=>d.cat===cat).map(d=>d.id).sort(()=>Math.random()-.5)}return pools[cat].shift()}
+const pct=(v,of)=>(v/of*100)+'%';
+function drawPiece(p){const f=F[p.f];p.el.style.left=pct(p.X,WW);p.el.style.top=pct(p.Y,250);p.el.style.width=pct(f.w,WW);p.el.style.setProperty('--r',p.r+'deg');
+ p.el.dataset.size=`${f.cat==='poster'?f.l+' · ':''}${Math.round(f.w)}×${Math.round(f.h)} cm`;p.el.className='piece '+p.f+(p.tape?' tape':'')+(sel===p?' sel':'')}
+function make(d,f,X,Y,r=0,tape=false,delay=0){const el=document.createElement('div');el.innerHTML=DI[d].a();
+ const p={uid:++uid,d,f,X,Y,r,tape,el};el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',DI[d].n+', '+F[f].l+'. Select to swap or move.');
+ el.style.zIndex=++zTop;drawPiece(p);el.classList.add('drop-in');el.style.setProperty('--d',delay+'s');el.addEventListener('animationend',()=>el.classList.remove('drop-in'),{once:true});
+ wall.insertBefore(el,tl);bind(p);pieces.push(p);return p}
+function clearAll(){select(null);pieces.forEach(p=>p.el.remove());pieces=[];if(shelfEl){shelfEl.remove();shelfEl=null}}
+function applyLayout(L,keep=false){
+ const prev=keep?pieces.map(p=>p.d):null;clearAll();cur=L;const slots=L.sl();const box=normalize(slots);const cy=centerY(box.h);
+ Object.keys(pools).forEach(k=>delete pools[k]);
+ slots.forEach((q,i)=>make(prev&&prev[i]&&DI[prev[i]].cat===F[q.f].cat?prev[i]:pick(F[q.f].cat),q.f,WW/2+q.x,cy+q.y,q.r,q.tape,reduce?0:Math.min(i*.05,.8)));
+ if(L.ledge){shelfEl=document.createElement('div');shelfEl.className='shelf';const w=box.w+20;shelfEl.style.cssText=`left:${pct(WW/2-w/2,WW)};width:${pct(w,WW)};top:${pct(cy+box.h/2,250)}`;wall.insertBefore(shelfEl,tl)}
+ $$('.lay').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===L.id));update()}
+
+/* selection toolbar */
+const tl=document.createElement('div');tl.className='ptools';tl.hidden=true;wall.appendChild(tl);
+function select(p){if(sel)sel.el.classList.remove('sel');sel=p;
+ const tray=$('#tray');tray.classList.toggle('picking',!!p);
+ if(p){p.el.classList.add('sel');const cat=F[p.f].cat;$$('.titem').forEach(t=>t.classList.toggle('no',DI[t.dataset.id].cat!==cat));
+  $('#trayHint').innerHTML=`Swapping <b>${DI[p.d].n}</b>. Tap any ${cat} to replace it.`;
+  tl.innerHTML=`<button data-a="prev" aria-label="Previous design">‹</button><button data-a="next" aria-label="Next design">›</button>${cat==='poster'?'<button data-a="minus" aria-label="Smaller size">−</button><button data-a="plus" aria-label="Bigger size">+</button>':''}<button data-a="rot" aria-label="Tilt">↻</button><button data-a="del" aria-label="Remove">×</button>`;tools()}
+ else{tl.hidden=true;$$('.titem').forEach(t=>t.classList.remove('no'));$('#trayHint').textContent='Tap a design to add it. Select a piece on the wall to swap it.'}}
+function tools(){if(!sel){tl.hidden=true;return}const wr=wall.getBoundingClientRect(),r=sel.el.getBoundingClientRect();tl.hidden=false;
+ let top=r.bottom-wr.top+10;if(top>wr.height-40)top=Math.max(4,r.top-wr.top-40);tl.style.left=Math.min(Math.max(r.left-wr.left+r.width/2,110),wr.width-110)+'px';tl.style.top=top+'px'}
+function swapTo(p,d){p.d=d;p.el.innerHTML=DI[d].a();p.el.classList.remove('swap');void p.el.offsetWidth;p.el.classList.add('swap');p.el.setAttribute('aria-label',DI[d].n+', '+F[p.f].l+'. Select to swap or move.');select(p);update()}
+tl.addEventListener('pointerdown',e=>e.stopPropagation());
+tl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;const a=b.dataset.a,p=sel;
+ if(a==='prev'||a==='next'){const list=DES.filter(d=>d.cat===F[p.f].cat);const i=list.findIndex(d=>d.id===p.d);swapTo(p,list[(i+(a==='next'?1:-1)+list.length)%list.length].id);return}
+ if(a==='minus'||a==='plus'){const i=PSIZES.indexOf(p.f);p.f=PSIZES[Math.max(0,Math.min(3,i+(a==='plus'?1:-1)))];drawPiece(p);update();setTimeout(tools,420);return}
+ if(a==='rot'){p.r=p.r>4?-6:+(p.r+3).toFixed(1);drawPiece(p);setTimeout(tools,300);return}
+ if(a==='del'){p.el.remove();pieces=pieces.filter(q=>q!==p);select(null);update()}});
+wall.addEventListener('pointerdown',e=>{if(!e.target.closest('.piece'))select(null)});
+document.addEventListener('keydown',e=>{if(sel&&document.activeElement===sel.el){
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();sel.el.remove();pieces=pieces.filter(q=>q!==sel);select(null);update()}
+ const st=e.shiftKey?10:2,mv={ArrowLeft:[-st,0],ArrowRight:[st,0],ArrowUp:[0,-st],ArrowDown:[0,st]}[e.key];if(mv){e.preventDefault();sel.X+=mv[0];sel.Y+=mv[1];drawPiece(sel);tools()}}});
+function bind(p){
+ p.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(p)}});
+ p.el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();select(p);
+  const wr=wall.getBoundingClientRect(),k=WW/wr.width,ox=e.clientX-wr.left-p.X/k,oy=e.clientY-wr.top-p.Y/k;let moved=false;
+  p.el.style.zIndex=++zTop;p.el.setPointerCapture(e.pointerId);
+  const mv=ev=>{moved=true;p.el.classList.add('dragging');p.X=Math.min(WW,Math.max(0,(ev.clientX-wr.left-ox)*k));p.Y=Math.min(FLOOR,Math.max(0,(ev.clientY-wr.top-oy)*k));drawPiece(p);p.el.classList.add('dragging')};
+  const up=()=>{p.el.classList.remove('dragging');p.el.removeEventListener('pointermove',mv);p.el.removeEventListener('pointerup',up);p.el.removeEventListener('pointercancel',up);tools();if(moved)update()};
+  p.el.addEventListener('pointermove',mv);p.el.addEventListener('pointerup',up);p.el.addEventListener('pointercancel',up)})}
+
+/* free spot for tap-to-add */
+function freeSpot(f){const {w,h}=F[f],top=FLOOR-(FURN[furn].top?FURN[furn].top+18:40);const cands=[];
+ for(let y=CEIL_GAP+h/2;y<=top-h/2;y+=8)for(let x=w/2+10;x<=WW-w/2-10;x+=10)cands.push([x,y]);
+ const gc=pieces.length?[pieces.reduce((a,p)=>a+p.X,0)/pieces.length,pieces.reduce((a,p)=>a+p.Y,0)/pieces.length]:[WW/2,centerY(h)];
+ cands.sort((a,b)=>Math.hypot(a[0]-gc[0],a[1]-gc[1])-Math.hypot(b[0]-gc[0],b[1]-gc[1]));
+ const hit=(x,y)=>pieces.some(p=>{const q=F[p.f];return Math.abs(p.X-x)<(q.w+w)/2+4&&Math.abs(p.Y-y)<(q.h+h)/2+4});
+ return cands.find(c=>!hit(c[0],c[1]))||[WW/2,centerY(h)]}
 
 /* tray */
-tray.innerHTML=ITEMS.map(i=>`<button class="titem" data-id="${i.id}" data-t="${i.t}" aria-label="Add ${i.n} to the wall"><span class="art ${i.t}">${ART[i.id]()}</span><span class="nm">${i.n}</span><span class="meta mono"><span>${i.sub}</span><span>$${i.p}</span></span></button>`).join('');
-function filter(f){$$('#trayTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f));$$('.titem').forEach(el=>el.hidden=!(f==='all'||el.dataset.t===f))}
-$$('#trayTabs button').forEach(b=>b.addEventListener('click',()=>filter(b.dataset.f)));
-$$('[data-tab]').forEach(a=>a.addEventListener('click',()=>filter(a.dataset.tab)));
-
-/* pieces */
-function place(id,x,y,s=1,r=null,anim=true){
-  const it=byId[id];const el=document.createElement('div');
-  el.className='piece '+it.t+(anim?' drop-in':'');el.innerHTML=ART[id]();
-  const p={uid:++uid,id,x,y,s,r:r??+(Math.random()*4-2).toFixed(1),el};
-  el.dataset.uid=p.uid;el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',it.n+' on wall. Click to select.');
-  el.style.zIndex=++zTop;pieces.push(p);wall.insertBefore(el,tl);draw(p);bindPiece(p);update();return p}
-function draw(p){const it=byId[p.id];p.el.style.left=p.x+'%';p.el.style.top=p.y+'%';p.el.style.width=(it.w*p.s)+'%';p.el.style.setProperty('--r',p.r+'deg');if(sel===p)tools()}
-function freeSpot(){const spots=[[34,40],[50,38],[66,40],[22,44],[78,44],[42,60],[58,60],[50,20],[28,62],[72,62]];
-  const clash=(p,s)=>{const it=byId[p.id],hw=it.w*p.s/2+7,hh=hw*1.6*(it.t==='flag'?.62:it.t==='poster'?1.4:1)+4;return Math.abs(p.x-s[0])<hw&&Math.abs(p.y-s[1])<hh};
-  for(const s of spots)if(!pieces.some(p=>clash(p,s)))return s;return [30+Math.random()*40,30+Math.random()*30]}
-function remove(p){p.el.remove();pieces=pieces.filter(q=>q!==p);if(sel===p)select(null);update()}
-function clearAll(){pieces.slice().forEach(remove)}
-
-/* selection tools */
-const tl=document.createElement('div');tl.className='ptools';tl.hidden=true;
-tl.innerHTML='<button data-a="minus" aria-label="Smaller">−</button><button data-a="plus" aria-label="Bigger">+</button><button data-a="rot" aria-label="Tilt">↻</button><button data-a="del" aria-label="Remove from wall">×</button>';
-wall.appendChild(tl);
-function select(p){if(sel)sel.el.classList.remove('sel');sel=p;if(p){p.el.classList.add('sel');tools()}else tl.hidden=true}
-function tools(){if(!sel){tl.hidden=true;return}const wr=wall.getBoundingClientRect(),r=sel.el.getBoundingClientRect();
-  tl.hidden=false;let top=r.bottom-wr.top+12;if(top>wr.height-40)top=r.top-wr.top-42;tl.style.left=Math.min(Math.max(r.left-wr.left+r.width/2,80),wr.width-80)+'px';tl.style.top=top+'px'}
-tl.addEventListener('pointerdown',e=>e.stopPropagation());
-tl.addEventListener('click',e=>{const a=e.target.closest('button');if(!a||!sel)return;const i=SIZES.indexOf(sel.s);
-  if(a.dataset.a==='minus')sel.s=SIZES[Math.max(0,i-1)];if(a.dataset.a==='plus')sel.s=SIZES[Math.min(SIZES.length-1,i+1)];
-  if(a.dataset.a==='rot')sel.r=sel.r>3?-6:+(sel.r+3).toFixed(1);if(a.dataset.a==='del'){remove(sel);return}draw(sel);setTimeout(tools,320)});
-wall.addEventListener('pointerdown',e=>{if(!e.target.closest('.piece'))select(null)});
-document.addEventListener('keydown',e=>{if(sel&&(e.key==='Delete'||e.key==='Backspace')&&document.activeElement===sel.el){e.preventDefault();remove(sel)}});
-
-function bindPiece(p){
-  p.el.addEventListener('animationend',()=>p.el.classList.remove('drop-in'),{once:true});
-  p.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(p)}});
-  p.el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();select(p);
-    const wr=wall.getBoundingClientRect();const ox=e.clientX-(wr.left+p.x/100*wr.width),oy=e.clientY-(wr.top+p.y/100*wr.height);
-    p.el.style.zIndex=++zTop;p.el.setPointerCapture(e.pointerId);p.el.classList.add('dragging');
-    const mv=ev=>{p.x=Math.min(95,Math.max(5,(ev.clientX-ox-wr.left)/wr.width*100));p.y=Math.min(74,Math.max(8,(ev.clientY-oy-wr.top)/wr.height*100));draw(p)};
-    const up=()=>{p.el.classList.remove('dragging');p.el.removeEventListener('pointermove',mv);p.el.removeEventListener('pointerup',up);p.el.removeEventListener('pointercancel',up);tools()};
-    p.el.addEventListener('pointermove',mv);p.el.addEventListener('pointerup',up);p.el.addEventListener('pointercancel',up)});
-}
-
-/* drag from tray, or tap to add */
+const tray=$('#trayList');
+tray.innerHTML=DES.map(d=>{const f=F[DEF[d.cat]];const from=d.cat==='poster'?'A4–A1':f.l;const price=d.cat==='poster'?'from $'+F.A4.p:'$'+f.p;
+ return `<button class="titem" data-id="${d.id}" data-cat="${d.cat}" aria-label="${d.n}"><span class="art ${d.cat}">${d.a()}</span><span class="nm">${d.n}</span><span class="meta mono"><span>${from}</span><span>${price}</span></span></button>`}).join('');
+function filterTray(f){$$('#trayTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===f));$$('.titem').forEach(el=>el.hidden=!(f==='all'||el.dataset.cat===f))}
+$$('#trayTabs button').forEach(b=>b.addEventListener('click',()=>filterTray(b.dataset.f)));
+$$('[data-tab]').forEach(a=>a.addEventListener('click',()=>filterTray(a.dataset.tab==='vinyl'?'record':a.dataset.tab)));
+function addOrSwap(id,at){const d=DI[id];if(sel&&F[sel.f].cat===d.cat&&!at){swapTo(sel,id);return}
+ const f=DEF[d.cat];const [x,y]=at||freeSpot(f);const p=make(id,f,x,y,+(Math.random()*3-1.5).toFixed(1));select(p);update();
+ if(!at&&innerWidth<900)wall.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}
 $$('.titem').forEach(btn=>{
-  btn.addEventListener('pointerdown',e=>{
-    if(e.button>0)return;const id=btn.dataset.id,sx=e.clientX,sy=e.clientY;let ghost=null;
-    const mv=ev=>{if(!ghost&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=ART[id]();
-        ghost.style.width=(wall.getBoundingClientRect().width*byId[id].w/100)+'px';document.body.appendChild(ghost);try{btn.setPointerCapture(ev.pointerId)}catch(_){}}
-      if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';const r=wall.getBoundingClientRect();wall.classList.toggle('over',ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom)}};
-    const up=ev=>{btn.removeEventListener('pointermove',mv);btn.removeEventListener('pointerup',up);btn.removeEventListener('pointercancel',cancel);wall.classList.remove('over');
-      if(ghost){ghost.remove();const r=wall.getBoundingClientRect();if(ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom){
-          const p=place(id,Math.min(95,Math.max(5,(ev.clientX-r.left)/r.width*100)),Math.min(74,Math.max(8,(ev.clientY-r.top)/r.height*100)));select(p)}}
-      else{const [x,y]=freeSpot();const p=place(id,x,y);select(p);if(innerWidth<900)wall.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}};
-    const cancel=()=>{if(ghost)ghost.remove();wall.classList.remove('over');btn.removeEventListener('pointermove',mv);btn.removeEventListener('pointerup',up);btn.removeEventListener('pointercancel',cancel)};
-    btn.addEventListener('pointermove',mv);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',cancel)});
-  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const [x,y]=freeSpot();select(place(btn.dataset.id,x,y))}});
-});
+ btn.addEventListener('pointerdown',e=>{if(e.button>0)return;const id=btn.dataset.id,sx=e.clientX,sy=e.clientY;let ghost=null;
+  const inWall=ev=>{const r=wall.getBoundingClientRect();return ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom};
+  const mv=ev=>{if(!ghost&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=DI[id].a();ghost.style.width=(wall.getBoundingClientRect().width*F[DEF[DI[id].cat]].w/WW)+'px';document.body.appendChild(ghost);try{btn.setPointerCapture(ev.pointerId)}catch(_){}}
+   if(ghost){ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';wall.classList.toggle('over',inWall(ev))}};
+  const done=()=>{btn.removeEventListener('pointermove',mv);btn.removeEventListener('pointerup',up);btn.removeEventListener('pointercancel',cancel);wall.classList.remove('over')};
+  const up=ev=>{done();if(ghost){ghost.remove();if(inWall(ev)){const r=wall.getBoundingClientRect(),k=WW/r.width;addOrSwap(id,[(ev.clientX-r.left)*k,Math.min(FLOOR,(ev.clientY-r.top)*k)])}}else addOrSwap(id)};
+  const cancel=()=>{if(ghost)ghost.remove();done()};
+  btn.addEventListener('pointermove',mv);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',cancel)});
+ btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();addOrSwap(btn.dataset.id)}})});
 
-/* presets */
-const PRESETS=[
- [['f1',50,22,1,0],['p1',23,50,1,-2],['p2',38,52,1,1.5],['v1',62,49,1,0],['p3',77,50,1,2],['s1',89,24,.75,0]],
- [['p1',34,42,1.3,0],['p2',50,42,1.3,0],['p4',66,42,1.3,0]],
- [['f2',30,26,1,-3],['p3',58,30,1,3],['p4',74,44,1,-2],['v1',16,52,1,0],['v2',40,60,.75,0],['p1',57,60,.75,2],['p5',88,56,1,-4],['s1',86,20,.75,6]]
-];
-$$('.presets button').forEach(b=>b.addEventListener('click',()=>{select(null);clearAll();if(b.dataset.preset==='clear')return;
-  PRESETS[+b.dataset.preset].forEach((q,i)=>setTimeout(()=>place(q[0],q[1],q[2],q[3],q[4]),reduce?0:i*90))}));
+/* layout picker */
+function thumb(L){const sl=L.sl();const b=normalize(sl);const k=Math.min(130/b.w,86/b.h);
+ const r=sl.map(q=>{const f=F[q.f],w=f.w*k,h=f.h*k,x=75+q.x*k,y=50+q.y*k;const fill=f.cat==='flag'?'#8A867E':f.cat==='record'?'#E9E5DD':'#E9E5DD';
+  return f.cat==='record'||f.cat==='sign'&&false?`<circle cx="${x}" cy="${y}" r="${w/2}" fill="${fill}" opacity=".9"/>`:`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="${fill}" opacity="${f.cat==='poster'?.85:.65}" transform="rotate(${q.r||0} ${x} ${y})"/>`}).join('');
+ return `<svg viewBox="0 0 150 100" aria-hidden="true">${r}${L.ledge?`<rect x="${75-b.w*k/2-4}" y="${50+b.h*k/2}" width="${b.w*k+8}" height="2" fill="#8A867E"/>`:''}</svg>`}
+const layList=$('#layList');
+layList.innerHTML=LAYOUTS.map(L=>`<button class="lay" data-id="${L.id}" data-st="${L.st}" data-n="${L.count}" aria-pressed="false" aria-label="${L.n}, ${L.count} pieces">${thumb(L)}<span class="nm">${L.n}</span><span class="meta mono"><span>${{sym:'Symmetric',asym:'Asymmetric',col:'Collage'}[L.st]}</span><span>${L.count} pcs</span></span></button>`).join('')+'<p class="lay-empty mono" id="layEmpty" hidden>No layouts match. Try another filter.</p>';
+$$('.lay').forEach(b=>b.addEventListener('click',()=>applyLayout(LAYOUTS.find(L=>L.id===b.dataset.id))));
+let fs='all',fc='any';
+function filterLay(){let n=0;$$('.lay').forEach(b=>{const c=+b.dataset.n;const [lo,hi]=fc==='any'?[0,99]:fc.split('-').map(Number);const ok=(fs==='all'||b.dataset.st===fs)&&c>=lo&&c<=hi;b.hidden=!ok;if(ok)n++});$('#layEmpty').hidden=n>0}
+$$('#styleChips button').forEach(b=>b.addEventListener('click',()=>{fs=b.dataset.s;$$('#styleChips button').forEach(x=>x.setAttribute('aria-pressed',x===b));filterLay()}));
+$$('#countChips button').forEach(b=>b.addEventListener('click',()=>{fc=b.dataset.c;$$('#countChips button').forEach(x=>x.setAttribute('aria-pressed',x===b));filterLay()}));
+$('#layPrev').addEventListener('click',()=>layList.scrollBy({left:-layList.clientWidth*.8,behavior:reduce?'auto':'smooth'}));
+$('#layNext').addEventListener('click',()=>layList.scrollBy({left:layList.clientWidth*.8,behavior:reduce?'auto':'smooth'}));
+layList.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();layList.scrollBy({left:(e.key==='ArrowRight'?1:-1)*180,behavior:'smooth'})}});
+
+/* wall settings */
+$$('.wsw').forEach(b=>b.addEventListener('click',()=>{wall.dataset.wall=b.dataset.w;$$('.wsw').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+$$('#furnChips button').forEach(b=>b.addEventListener('click',()=>{
+ const xs=pieces.map(p=>[p.Y-F[p.f].h/2,p.Y+F[p.f].h/2]);const before=xs.length?(Math.min(...xs.map(a=>a[0]))+Math.max(...xs.map(a=>a[1])))/2:0;const h=xs.length?Math.max(...xs.map(a=>a[1]))-Math.min(...xs.map(a=>a[0])):0;
+ furn=b.dataset.fu;$$('#furnChips button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawFurn();
+ if(pieces.length){const dy=centerY(h)-before;pieces.forEach(p=>{p.Y+=dy;drawPiece(p)});if(shelfEl)shelfEl.style.top=`calc(${shelfEl.style.top} + ${dy/250*100}%)`;setTimeout(tools,560)}}));
+$('#sizesBtn').addEventListener('click',e=>{const on=wall.classList.toggle('sizes');e.currentTarget.setAttribute('aria-pressed',on)});
+$('#shuffleBtn').addEventListener('click',()=>{Object.keys(pools).forEach(k=>delete pools[k]);pieces.forEach((p,i)=>setTimeout(()=>swapTo(p,pick(F[p.f].cat)),reduce?0:i*40));setTimeout(()=>select(null),pieces.length*40+60)});
+$('#clearBtn').addEventListener('click',()=>{clearAll();cur=null;$$('.lay').forEach(b=>b.setAttribute('aria-pressed',false));update()});
 
 /* totals + bag */
-function update(){const n=pieces.length,sum=pieces.reduce((a,p)=>a+byId[p.id].p,0);
-  empty.style.opacity=n?0:1;$('#wallCount').textContent=n+(n===1?' piece':' pieces');
-  $('#wallTotal').textContent='$'+sum;$('#wallSum').textContent=n?`${n} ${n===1?'piece':'pieces'} on the wall`:'Nothing on the wall yet';
-  $('#wallAdd').disabled=!n;const used=new Set(pieces.map(p=>p.id));$$('.titem').forEach(t=>t.classList.toggle('used',used.has(t.dataset.id)))}
-$('#wallAdd').addEventListener('click',e=>{const n=pieces.length;if(!n)return;bagN+=n;$('#bagN').textContent=bagN;
-  const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
-  $('#toastT').textContent=`Wall added · ${n} ${n===1?'piece':'pieces'}`;$('#toastB').textContent=`Bag (${bagN})`;
-  toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2400);spark(e.clientX,e.clientY,16,70)});
+function update(){const n=pieces.length,sum=pieces.reduce((a,p)=>a+F[p.f].p,0);$('#wallEmpty').style.opacity=n?0:1;
+ let dims='';if(n){const L=Math.min(...pieces.map(p=>p.X-F[p.f].w/2)),R=Math.max(...pieces.map(p=>p.X+F[p.f].w/2)),Tp=Math.min(...pieces.map(p=>p.Y-F[p.f].h/2)),B=Math.max(...pieces.map(p=>p.Y+F[p.f].h/2));dims=` · ${Math.round(R-L)} × ${Math.round(B-Tp)} cm`}
+ $('#wallCount').textContent=`${n} ${n===1?'piece':'pieces'}${dims}`;$('#wallName').textContent=cur?`${cur.n} · wall 4.0 × 2.5 m`:'Wall · 4.0 × 2.5 m';
+ $('#wallTotal').textContent='$'+sum;$('#wallSum').textContent=n?`${n} ${n===1?'piece':'pieces'}${cur?' · '+cur.n:''}`:'Nothing on the wall yet';$('#wallAdd').disabled=!n;
+ const used=new Set(pieces.map(p=>p.d));$$('.titem').forEach(t=>t.classList.toggle('used',used.has(t.dataset.id)))}
+$('#wallAdd').addEventListener('click',e=>{const n=pieces.length;if(!n)return;bagN+=n;$('#bagN').textContent=bagN;const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
+ $('#toastT').textContent=`${cur?cur.n:'Your wall'} added · ${n} ${n===1?'piece':'pieces'}`;$('#toastB').textContent=`Bag (${bagN})`;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2400);spark(e.clientX,e.clientY,16,70)});
 addEventListener('resize',()=>tools());
 
-/* open with a starter wall so the section shows what it does */
-PRESETS[0].forEach(q=>place(q[0],q[1],q[2],q[3],q[4],false));select(null);
+drawFurn();applyLayout(LAYOUTS.find(L=>L.id==='flank'));
 })();
 
 /* tune in */
