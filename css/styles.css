@@ -270,6 +270,20 @@ body.has-cursor .titem{cursor:none}
 
 .piece.tape::before{content:"";position:absolute;left:50%;top:-3%;width:34%;height:6%;min-height:6px;background:rgba(233,229,221,.5);transform:translateX(-50%) rotate(-4deg);z-index:2;pointer-events:none}
 
+/* 3D room */
+.btn-3d{background:var(--fg)!important;color:var(--ink)!important;border-color:var(--fg)!important}
+.btn-3d:hover{background:var(--accent)!important;border-color:var(--accent)!important}
+.r3d{position:fixed;inset:0;z-index:115;background:#050505;display:grid;grid-template-rows:auto 1fr auto;opacity:0;transition:opacity .4s}
+.r3d.in{opacity:1}
+.r3d-bar,.r3d-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));color:var(--muted);position:relative;z-index:2}
+.r3d-foot{padding-top:12px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.r3d-bar b{color:var(--fg);font-weight:500}
+.r3d-act{display:flex;flex-wrap:wrap;gap:6px}
+.r3d-stage{position:relative;min-height:0;overflow:hidden}
+.r3d-stage canvas{display:block;width:100%!important;height:100%!important;cursor:grab}
+.r3d-stage canvas:active{cursor:grabbing}
+.r3d-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--fg);pointer-events:none;z-index:1}
+
 /* tune in */
 .tune{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:end;border-top:1px solid var(--line)}
 .tune h2{margin:0;font-size:clamp(56px,10vw,160px)}
