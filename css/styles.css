@@ -284,6 +284,18 @@ body.has-cursor .titem{cursor:none}
 .r3d-stage canvas:active{cursor:grabbing}
 .r3d-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--fg);pointer-events:none;z-index:1}
 
+
+/* snap guides + kits */
+.guide{position:absolute;z-index:998;pointer-events:none;background:var(--accent);opacity:0;transition:opacity .12s}
+.guide.v{top:0;bottom:0;width:1px}.guide.h{left:0;right:0;height:1px}
+.guide.on{opacity:.9}
+.guide.gap{background:none;border-left:1px dashed var(--accent)}.guide.h.gap{border-left:0;border-top:1px dashed var(--accent)}
+.guide b{position:absolute;font:500 9px/1 var(--f-mono);color:var(--ink);background:var(--accent);padding:2px 4px;white-space:nowrap;transform:translate(-50%,-50%);top:50%;left:50%}
+.wall-bar s{color:var(--muted);font-size:14px}
+.kit-tag{color:var(--ink);background:var(--accent);padding:4px 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.kit-tag:empty{display:none}
+.lay .kit{display:flex;gap:6px;align-items:baseline;color:var(--fg)}
+.lay .kit s{color:var(--muted)}
 /* tune in */
 .tune{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:end;border-top:1px solid var(--line)}
 .tune h2{margin:0;font-size:clamp(56px,10vw,160px)}

@@ -184,6 +184,7 @@
     </div>
     <div class="act">
       <button class="chip-btn btn-3d" id="view3dBtn">View in 3D ↗</button>
+      <button class="chip-btn" aria-pressed="true" id="snapBtn" title="Hold Alt while dragging to place freely">Snap guides</button>
       <button class="chip-btn" aria-pressed="false" id="sizesBtn">Show sizes</button>
       <button class="chip-btn" id="shuffleBtn">Shuffle designs ↻</button>
       <button class="chip-btn" id="clearBtn">Clear</button>
@@ -211,10 +212,10 @@
     </aside>
   </div>
   <div class="wall-bar">
-    <div class="sum"><b id="wallTotal">$0</b><span class="mono" id="wallSum" style="color:var(--muted)">Nothing on the wall yet</span></div>
+    <div class="sum"><b id="wallTotal">$0</b><s id="wallWas" class="mono"></s><span class="kit-tag mono" id="kitTag"></span><span class="mono" id="wallSum" style="color:var(--muted)">Nothing on the wall yet</span></div>
     <button class="add" id="wallAdd" disabled>Add wall to bag <span>+</span></button>
   </div>
-  <p class="placeholder-note">Placeholder designs while the real pieces are in the studio. Sizes are real (A4–A1, 12" sleeves and records, 90 × 150 cm flags); prices are examples.</p>
+  <p class="placeholder-note">Placeholder designs while the real pieces are in the studio. Sizes are real (A4–A1, 12" sleeves and records, 90 × 150 cm flags); prices are examples. Walls of 3+ pieces ship as a wall kit at 15% off.</p>
 </section>
 
 <section class="sec" id="about" aria-label="Brand essence">

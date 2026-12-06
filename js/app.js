@@ -301,9 +301,25 @@ function bind(p){
  p.el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();select(p);
   const wr=wall.getBoundingClientRect(),k=WW/wr.width,ox=e.clientX-wr.left-p.X/k,oy=e.clientY-wr.top-p.Y/k;let moved=false;
   p.el.style.zIndex=++zTop;p.el.setPointerCapture(e.pointerId);
-  const mv=ev=>{moved=true;p.el.classList.add('dragging');p.X=Math.min(WW,Math.max(0,(ev.clientX-wr.left-ox)*k));p.Y=Math.min(FLOOR,Math.max(0,(ev.clientY-wr.top-oy)*k));drawPiece(p);p.el.classList.add('dragging')};
-  const up=()=>{p.el.classList.remove('dragging');p.el.removeEventListener('pointermove',mv);p.el.removeEventListener('pointerup',up);p.el.removeEventListener('pointercancel',up);tools();if(moved)update()};
+  const mv=ev=>{moved=true;p.el.classList.add('dragging');p.X=Math.min(WW,Math.max(0,(ev.clientX-wr.left-ox)*k));p.Y=Math.min(FLOOR,Math.max(0,(ev.clientY-wr.top-oy)*k));if(snapOn&&!ev.altKey)snap(p);else guides();drawPiece(p);p.el.classList.add('dragging')};
+  const up=()=>{guides();p.el.classList.remove('dragging');p.el.removeEventListener('pointermove',mv);p.el.removeEventListener('pointerup',up);p.el.removeEventListener('pointercancel',up);tools();if(moved)update()};
   p.el.addEventListener('pointermove',mv);p.el.addEventListener('pointerup',up);p.el.addEventListener('pointercancel',up)})}
+
+
+/* snap guides: align edges/centres to other pieces, the wall centre, or a 6 cm gap */
+let snapOn=true;const SNAP=3.2;
+const gv=document.createElement('div'),gh=document.createElement('div');gv.className='guide v';gh.className='guide h';wall.append(gv,gh);
+function guides(x=null,y=null,gx=false,gy=false){[[gv,x,gx,'left',WW],[gh,y,gy,'top',250]].forEach(([g,v,gap,prop,of])=>{if(v===null){g.classList.remove('on');return}g.style[prop]=pct(v,of);g.classList.add('on');g.classList.toggle('gap',gap);g.innerHTML=gap?'<b>6 cm</b>':''})}
+function snap(p){const f=F[p.f],hw=f.w/2,hh=f.h/2;let bx=null,by=null;
+ const others=pieces.filter(q=>q!==p);
+ const cx=[{c:WW/2,o:[0]}],cy=[];
+ others.forEach(q=>{const qf=F[q.f],qw=qf.w/2,qh=qf.h/2;
+  cx.push({c:q.X-qw,o:[-hw,hw]},{c:q.X,o:[0]},{c:q.X+qw,o:[-hw,hw]},{c:q.X+qw+GAP,o:[-hw],gap:1},{c:q.X-qw-GAP,o:[hw],gap:1});
+  cy.push({c:q.Y-qh,o:[-hh,hh]},{c:q.Y,o:[0]},{c:q.Y+qh,o:[-hh,hh]},{c:q.Y+qh+GAP,o:[-hh],gap:1},{c:q.Y-qh-GAP,o:[hh],gap:1})});
+ const best=(list,v)=>{let b=null;list.forEach(L=>L.o.forEach(o=>{const d=Math.abs(v+o-L.c);if(d<SNAP&&(!b||d<b.d))b={d,v:L.c-o,line:L.c,gap:!!L.gap}}));return b};
+ const sx=best(cx,p.X),sy=best(cy,p.Y);if(sx)p.X=sx.v;if(sy)p.Y=sy.v;
+ guides(sx?sx.line:null,sy?sy.line:null,sx&&sx.gap,sy&&sy.gap)}
+$('#snapBtn').addEventListener('click',e=>{snapOn=!snapOn;e.currentTarget.setAttribute('aria-pressed',snapOn)});
 
 /* free spot for tap-to-add */
 function freeSpot(f){const {w,h}=F[f],top=FLOOR-(FURN[furn].top?FURN[furn].top+18:40);const cands=[];
@@ -340,7 +356,7 @@ function thumb(L){const sl=L.sl();const b=normalize(sl);const k=Math.min(130/b.w
   return f.cat==='record'||f.cat==='sign'&&false?`<circle cx="${x}" cy="${y}" r="${w/2}" fill="${fill}" opacity=".9"/>`:`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" fill="${fill}" opacity="${f.cat==='poster'?.85:.65}" transform="rotate(${q.r||0} ${x} ${y})"/>`}).join('');
  return `<svg viewBox="0 0 150 100" aria-hidden="true">${r}${L.ledge?`<rect x="${75-b.w*k/2-4}" y="${50+b.h*k/2}" width="${b.w*k+8}" height="2" fill="#8A867E"/>`:''}</svg>`}
 const layList=$('#layList');
-layList.innerHTML=LAYOUTS.map(L=>`<button class="lay" data-id="${L.id}" data-st="${L.st}" data-n="${L.count}" aria-pressed="false" aria-label="${L.n}, ${L.count} pieces">${thumb(L)}<span class="nm">${L.n}</span><span class="meta mono"><span>${{sym:'Symmetric',asym:'Asymmetric',col:'Collage'}[L.st]}</span><span>${L.count} pcs</span></span></button>`).join('')+'<p class="lay-empty mono" id="layEmpty" hidden>No layouts match. Try another filter.</p>';
+layList.innerHTML=LAYOUTS.map(L=>`<button class="lay" data-id="${L.id}" data-st="${L.st}" data-n="${L.count}" aria-pressed="false" aria-label="${L.n}, ${L.count} pieces">${thumb(L)}<span class="nm">${L.n}</span><span class="meta mono"><span>${{sym:'Symmetric',asym:'Asymmetric',col:'Collage'}[L.st]}</span><span>${L.count} pcs</span></span>${(()=>{const t=L.sl().reduce((a,q)=>a+F[q.f].p,0);return L.count>=3?`<span class="kit mono">Kit $${Math.round(t*.85)} <s>$${t}</s></span>`:`<span class="kit mono">$${t}</span>`})()}</button>`).join('')+'<p class="lay-empty mono" id="layEmpty" hidden>No layouts match. Try another filter.</p>';
 $$('.lay').forEach(b=>b.addEventListener('click',()=>applyLayout(LAYOUTS.find(L=>L.id===b.dataset.id))));
 let fs='all',fc='any';
 function filterLay(){let n=0;$$('.lay').forEach(b=>{const c=+b.dataset.n;const [lo,hi]=fc==='any'?[0,99]:fc.split('-').map(Number);const ok=(fs==='all'||b.dataset.st===fs)&&c>=lo&&c<=hi;b.hidden=!ok;if(ok)n++});$('#layEmpty').hidden=n>0}
@@ -364,10 +380,10 @@ $('#clearBtn').addEventListener('click',()=>{clearAll();cur=null;$$('.lay').forE
 function update(){const n=pieces.length,sum=pieces.reduce((a,p)=>a+F[p.f].p,0);$('#wallEmpty').style.opacity=n?0:1;
  let dims='';if(n){const L=Math.min(...pieces.map(p=>p.X-F[p.f].w/2)),R=Math.max(...pieces.map(p=>p.X+F[p.f].w/2)),Tp=Math.min(...pieces.map(p=>p.Y-F[p.f].h/2)),B=Math.max(...pieces.map(p=>p.Y+F[p.f].h/2));dims=` · ${Math.round(R-L)} × ${Math.round(B-Tp)} cm`}
  $('#wallCount').textContent=`${n} ${n===1?'piece':'pieces'}${dims}`;$('#wallName').textContent=cur?`${cur.n} · wall 4.0 × 2.5 m`:'Wall · 4.0 × 2.5 m';
- $('#wallTotal').textContent='$'+sum;$('#wallSum').textContent=n?`${n} ${n===1?'piece':'pieces'}${cur?' · '+cur.n:''}`:'Nothing on the wall yet';$('#wallAdd').disabled=!n;
+ const kit=n>=3,tot=kit?Math.round(sum*.85):sum;$('#wallTotal').textContent='$'+tot;$('#wallWas').textContent=kit?'$'+sum:'';$('#kitTag').textContent=kit?`${cur?cur.n+' kit':'Wall kit'} · save $${sum-tot}`:'';$('#wallSum').textContent=n?`${n} ${n===1?'piece':'pieces'}${cur?' · '+cur.n:''}`:'Nothing on the wall yet';$('#wallAdd').disabled=!n;
  const used=new Set(pieces.map(p=>p.d));$$('.titem').forEach(t=>t.classList.toggle('used',used.has(t.dataset.id)))}
 $('#wallAdd').addEventListener('click',e=>{const n=pieces.length;if(!n)return;bagN+=n;$('#bagN').textContent=bagN;const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
- $('#toastT').textContent=`${cur?cur.n:'Your wall'} added · ${n} ${n===1?'piece':'pieces'}`;$('#toastB').textContent=`Bag (${bagN})`;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2400);spark(e.clientX,e.clientY,16,70)});
+ $('#toastT').textContent=n>=3?`${cur?cur.n:'Wall'} kit added · ${n} pieces · 15% off`:`${cur?cur.n:'Your wall'} added · ${n} ${n===1?'piece':'pieces'}`;$('#toastB').textContent=`Bag (${bagN})`;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2400);spark(e.clientX,e.clientY,16,70)});
 addEventListener('resize',()=>tools());
 
 
