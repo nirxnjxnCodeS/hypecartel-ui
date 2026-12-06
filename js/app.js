@@ -67,15 +67,17 @@ $$('.hot').forEach(h=>h.addEventListener('click',e=>{if(!fine&&!e.target.closest
 /* bag + toast + spark */
 let bagN=0,toastT;
 const toast=$('#toast');
-function addToBag(name,x,y){
-  bagN++;$('#bagN').textContent=bagN;
+const BAG=[];
+function bagPush(it){const k=it.name+'|'+(it.variant||'');const ex=BAG.find(b=>b.k===k);if(ex)ex.qty+=it.qty||1;else BAG.push(Object.assign({},it,{k,qty:it.qty||1}));bagN=BAG.reduce((a,b)=>a+b.qty,0);$('#bagN').textContent=bagN;if(window.renderBag)window.renderBag()}
+function addToBag(name,x,y,item){
+  bagPush(item||{name,price:0});
   const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
   $('#toastT').textContent=`${name} added`;$('#toastB').textContent=`Bag (${bagN})`;
   toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2200);
   spark(x,y,14,64);
 }
-$$('[data-add]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();addToBag(b.dataset.add,e.clientX,e.clientY)}));
-$$('.card').forEach(c=>c.addEventListener('click',e=>{e.preventDefault();addToBag(c.querySelector('.roll span').textContent,e.clientX,e.clientY)}));
+$$('[data-add]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const pr=+(((b.closest('.tag')||b).querySelector('.p')||{}).textContent||'0').replace(/[^0-9.]/g,'');addToBag(b.dataset.add,e.clientX,e.clientY,{name:b.dataset.add,variant:'M',price:pr,id:{'Cartel Core Hoodie':'hoodie','Static Graphic Tee':'tee'}[b.dataset.add]})}));
+{const DM={c1:'hoodie',c2:'tee',c3:'pants',c4:'cap'};$$('.card').forEach(c=>{const k=[...c.classList].find(x=>DM[x]);if(k)c.setAttribute('href','#p-'+DM[k])})}
 
 const sc=$('#spark'),sx=sc.getContext('2d');let sparks=[],sRun=false;
 function size(){const d=devicePixelRatio||1;sc.width=innerWidth*d;sc.height=innerHeight*d;sx.setTransform(d,0,0,d,0,0)}size();addEventListener('resize',size);
@@ -382,7 +384,7 @@ function update(){const n=pieces.length,sum=pieces.reduce((a,p)=>a+F[p.f].p,0);$
  $('#wallCount').textContent=`${n} ${n===1?'piece':'pieces'}${dims}`;$('#wallName').textContent=cur?`${cur.n} · wall 4.0 × 2.5 m`:'Wall · 4.0 × 2.5 m';
  const kit=n>=3,tot=kit?Math.round(sum*.85):sum;$('#wallTotal').textContent='$'+tot;$('#wallWas').textContent=kit?'$'+sum:'';$('#kitTag').textContent=kit?`${cur?cur.n+' kit':'Wall kit'} · save $${sum-tot}`:'';$('#wallSum').textContent=n?`${n} ${n===1?'piece':'pieces'}${cur?' · '+cur.n:''}`:'Nothing on the wall yet';$('#wallAdd').disabled=!n;
  const used=new Set(pieces.map(p=>p.d));$$('.titem').forEach(t=>t.classList.toggle('used',used.has(t.dataset.id)))}
-$('#wallAdd').addEventListener('click',e=>{const n=pieces.length;if(!n)return;bagN+=n;$('#bagN').textContent=bagN;const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
+$('#wallAdd').addEventListener('click',e=>{const n=pieces.length;if(!n)return;{const sum=pieces.reduce((a,p)=>a+F[p.f].p,0),tot=n>=3?Math.round(sum*.85):sum;bagPush({name:(cur?cur.n:'Custom')+(n>=3?' wall kit':' wall'),variant:n+' pieces',price:tot})}const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
  $('#toastT').textContent=n>=3?`${cur?cur.n:'Wall'} kit added · ${n} pieces · 15% off`:`${cur?cur.n:'Your wall'} added · ${n} ${n===1?'piece':'pieces'}`;$('#toastB').textContent=`Bag (${bagN})`;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2400);spark(e.clientX,e.clientY,16,70)});
 addEventListener('resize',()=>tools());
 
@@ -499,6 +501,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&R3.open)close3D()})
 $('#r3Add').addEventListener('click',e=>$('#wallAdd').click());
 $('#view3dBtn').addEventListener('click',open3D);
 
+window.HCART={DES,DI,F,addToWall:id=>{select(null);addOrSwap(id)}};
 drawFurn();applyLayout(LAYOUTS.find(L=>L.id==='flank'));
 })();
 
@@ -507,6 +510,146 @@ drawFurn();applyLayout(LAYOUTS.find(L=>L.id==='flank'));
  f.addEventListener('submit',e=>{e.preventDefault();const v=$('#tuneEmail').value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg.textContent='That email looks off. Check it and try again.';return}
   msg.textContent="You're tuned in. TX-002 hits your inbox first.";needle.style.setProperty('--x','38%');f.reset();spark(innerWidth/2,innerHeight/2,0,0)});
+})();
+
+
+/* ===== shop, product pages, bag drawer ===== */
+(()=>{
+const H=window.HCART;if(!H)return;const {DES,F}=H;
+const CH={wear:{n:'Wear',k:'CH.01',d:'Hoodies, tees, cargos and caps.'},wall:{n:'Wall',k:'CH.02',d:'Posters and flags for your room.'},wax:{n:'Wax',k:'CH.03',d:'Album-sleeve prints and vinyl decor.'},objects:{n:'Objects',k:'CH.04',d:'Signs, mirrors and odd things.'}};
+const src=sel=>($(sel)||{}).src||'';
+const SIZES=['S','M','L','XL','XXL'];
+/* catalog */
+const P=[
+ {id:'hoodie',ch:'wear',type:'Hoodies',n:'Cartel Core Hoodie',price:120,img:src('.c1 .a'),alt:src('.c1 .b'),sku:'HC-H01',tx:'TX-001',
+  lore:'Our heaviest piece. 480gsm brushed fleece, boxy fit, and the full HYPE CARTEL back print with coordinates and barcode.',det:['480gsm cotton fleece','Boxy, dropped shoulder','Puff print front, screen print back','Model is 183 cm, wears L']},
+ {id:'tee',ch:'wear',type:'Tees',n:'Static Graphic Tee',price:55,img:src('.c2 .a'),alt:src('.c2 .b'),sku:'HC-T01',tx:'TX-001',
+  lore:'A heavyweight tee covered in the static: panels, signal noise and the cyan wordmark.',det:['260gsm cotton jersey','Oversized fit','Front and back print','Pre-shrunk']},
+ {id:'pants',ch:'wear',type:'Bottoms',n:'Ops Cargo Pant',price:140,img:src('.c3 .a'),alt:src('.c3 .b'),sku:'HC-P01',tx:'TX-001',
+  lore:'Six pockets, adjustable straps and a tapered leg. Built to move through the city all night.',det:['Cotton ripstop','6 pockets, strap details','Tapered leg, elastic cuff','Woven HC tab']},
+ {id:'cap',ch:'wear',type:'Headwear',n:'Signal Cap',price:45,img:src('.c4 .a'),alt:src('.c4 .b'),sku:'HC-C01',tx:'TX-001',
+  lore:'Six-panel cap with the stacked wordmark up front and a side badge.',det:['Cotton twill','Curved brim','3D embroidery','Adjustable strap'],sizes:['One size']}
+];
+const typeOf={poster:['wall','Posters'],flag:['wall','Flags'],sleeve:['wax','Sleeves'],record:['wax','Records'],sign:['objects','Signs']};
+const loreOf={poster:n=>`${n} is printed on 250gsm matte stock with deep blacks. Choose a size, or build a whole wall around it.`,
+ flag:n=>`${n} is a 90 × 150 cm polyester flag with brass grommets. Hang it above the bed and build around it.`,
+ sleeve:n=>`${n} is a 12" album-sleeve print, sized to sit in vinyl frames or tile into a grid.`,
+ record:n=>`${n} is a 12" vinyl disc made for the wall, with a custom HC centre label. It does not play.`,
+ sign:n=>`${n} is a 30 cm powder-coated metal sign. Screws included.`};
+const detOf={poster:['250gsm matte paper','Sizes A4 to A1','Ships rolled in a tube','Frame not included'],flag:['Polyester, 90 × 150 cm','2 brass grommets','Fade-resistant print','Hooks included'],
+ sleeve:['12.375" square print','Fits standard LP frames','350gsm card'],record:['12" vinyl decor disc','Custom centre label','Adhesive wall mount included'],sign:['Powder-coated aluminium','30 cm','Pre-drilled, screws included']};
+let n=0;
+DES.forEach(d=>{const [ch,type]=typeOf[d.cat];const f=F[{poster:'A4',sleeve:'LP',record:'REC',flag:'FLAG',sign:'SIGN'}[d.cat]];
+ P.push({id:d.id,ch,type,n:d.n,price:f.p,from:d.cat==='poster',art:d.a,cat:d.cat,sku:'HC-'+d.id.toUpperCase(),tx:'TX-001',lore:loreOf[d.cat](d.n),det:detOf[d.cat]})});
+const mirror=(lbl,t)=>()=>`<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="20" y="20" width="260" height="260" rx="6" fill="#E9E5DD"/><rect x="38" y="38" width="224" height="224" fill="#9aa0a3"/><path d="M38 38h224L120 262H38z" fill="#c4c9cb" opacity=".7"/><path d="M190 38h40L100 262H60z" fill="#fff" opacity=".35"/><text x="52" y="78" style="font-family:Archivo,Arial Black,sans-serif;font-size:30px;font-weight:900;font-style:italic" fill="#0E0E0D">${t}</text><text x="52" y="248" style="font-family:JetBrains Mono,monospace;font-size:10px;letter-spacing:1px" fill="#0E0E0D">${lbl}</text></svg>`;
+P.push({id:'m1',ch:'objects',type:'Mirrors',n:'Own It Mirror',price:65,art:mirror('HC MIRROR 01','OWN IT.'),cat:'mirror',sku:'HC-M1',soon:true,lore:'A 40 cm square mirror with the slogan printed on the glass. Coming in TX-002.',det:['40 × 40 cm','Printed acrylic mirror','Coming in TX-002']},
+ {id:'m2',ch:'objects',type:'Mirrors',n:'All Eyes Mirror',price:65,art:mirror('HC MIRROR 02','ALL EYES.'),cat:'mirror',sku:'HC-M2',soon:true,lore:'Check yourself before you leave. Coming in TX-002.',det:['40 × 40 cm','Printed acrylic mirror','Coming in TX-002']});
+P.forEach((p,i)=>p.no=String(i+1).padStart(3,'0'));
+const PI=Object.fromEntries(P.map(p=>[p.id,p]));
+
+/* visuals */
+const couch='<svg class="mfurn" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><rect x="96" y="30" width="208" height="50" rx="10" fill="#363430"/><rect x="92" y="66" width="216" height="40" rx="8" fill="#0b0b0a"/><rect x="86" y="52" width="22" height="54" rx="8" fill="#363430"/><rect x="292" y="52" width="22" height="54" rx="8" fill="#363430"/></svg>';
+const artW={poster:'34%',sleeve:'30%',record:'30%',flag:'64%',sign:'26%',mirror:'34%'};
+function mock(p){return `<div class="mock"><div class="mart" style="width:${artW[p.cat]}">${p.art()}</div>${couch}</div>`}
+function face(p){return p.img?`<img src="${p.img}" alt="${p.n}" loading="lazy">`:`<div class="flat ${p.cat}">${p.art()}</div>`}
+function back(p){return p.alt?`<img src="${p.alt}" alt="${p.n}, styled" loading="lazy">`:mock(p)}
+const priceLabel=p=>(p.from?'from ':'')+'$'+p.price;
+const fmtLine=p=>p.ch==='wear'?(p.sizes||SIZES).join(' · '):p.cat==='poster'?'A4–A1':p.cat==='flag'?'90 × 150 cm':p.cat==='sign'?'30 cm':p.cat==='mirror'?'40 × 40 cm':'12"';
+
+/* views */
+const home=$('#homeView'),shopV=$('#shopView'),prodV=$('#productView');
+function show(v){[home,shopV,prodV].forEach(x=>x.hidden=x!==v)}
+let shopCh='all',shopType='all',sort='featured';
+function renderShop(){
+ const list=P.filter(p=>shopCh==='all'||p.ch===shopCh);const types=[...new Set(list.map(p=>p.type))];if(!types.includes(shopType))shopType='all';
+ let items=list.filter(p=>shopType==='all'||p.type===shopType);
+ if(sort==='low')items=[...items].sort((a,b)=>a.price-b.price);if(sort==='high')items=[...items].sort((a,b)=>b.price-a.price);
+ const c=CH[shopCh];
+ $('#shopKick').textContent=c?`${c.k} · ${c.n}`:'All channels · TX-001';$('#shopTitle').textContent=c?c.n:'Shop';$('#shopDesc').textContent=c?c.d:'Everything on the signal right now: apparel, wall pieces, wax and objects.';
+ $('#shopTabs').innerHTML=['all','wear','wall','wax','objects'].map(k=>`<a href="#shop${k==='all'?'':'-'+k}" class="stab head" aria-current="${k===shopCh}">${k==='all'?'All':CH[k].n}<sup class="mono">${P.filter(p=>k==='all'||p.ch===k).length}</sup></a>`).join('');
+ $('#shopTypes').innerHTML=['all',...types].map(t=>`<button class="chip-btn" aria-pressed="${t===shopType}" data-t="${t}">${t==='all'?'All types':t}</button>`).join('');
+ $('#shopCount').textContent=`${items.length} ${items.length===1?'piece':'pieces'}`;
+ $('#shopGrid').innerHTML=items.map(p=>`<div class="pwrap"><a class="pcard" href="#p-${p.id}" data-circle><div class="pimg${p.img?' photo':''}"><div class="pa">${face(p)}</div><i class="lead" aria-hidden="true"></i><div class="pb">${back(p)}</div><span class="pnum mono">${p.no}</span>${p.soon?'<span class="soon mono">Incoming</span>':''}</div>
+  <div class="pmeta"><span class="roll"><span>${p.n}</span><span>${p.n}</span></span><span class="price mono">${priceLabel(p)}</span></div><span class="chip mono"><i style="--c:var(--muted)"></i>${p.type} · ${fmtLine(p)}</span></a>
+  ${p.soon?'':`<button class="qadd" data-q="${p.id}" aria-label="Quick add ${p.n}">+</button>`}</div>`).join('');
+ $$('#shopTypes button').forEach(b=>b.onclick=()=>{shopType=b.dataset.t;renderShop()});
+ $$('.qadd').forEach(b=>b.onclick=e=>{e.preventDefault();const p=PI[b.dataset.q];if(p.ch==='wear'&&!p.sizes){location.hash='#p-'+p.id;return}const v=p.ch==='wear'?p.sizes[0]:defVariant(p);add(p,v,1,e)});
+}
+$('#shopSort').addEventListener('change',e=>{sort=e.target.value;renderShop()});
+function defVariant(p){return p.cat==='poster'?'A3':p.cat==='flag'?'90 × 150 cm':p.cat==='sign'?'30 cm':p.cat==='mirror'?'40 × 40 cm':'12"'}
+function variants(p){if(p.ch==='wear')return (p.sizes||SIZES).map(s=>({v:s,l:s,price:p.price}));
+ if(p.cat==='poster')return ['A4','A3','A2','A1'].map(k=>({v:k,l:`${k} · ${Math.round(F[k].w)}×${Math.round(F[k].h)} cm`,price:F[k].p}));
+ if(p.cat==='flag')return [{v:'90 × 150 cm',l:'90 × 150 cm',price:p.price},{v:'60 × 90 cm',l:'Mini · 60 × 90 cm',price:p.price-12}];
+ return [{v:defVariant(p),l:defVariant(p),price:p.price}]}
+let pv=null,pq=1,pimgI=0;
+function renderProduct(id){const p=PI[id];if(!p){location.hash='#shop';return}
+ const vs=variants(p);pv=p.ch==='wear'&&!p.sizes?null:vs.find(x=>x.v===(p.cat==='poster'?'A3':vs[0].v));pq=1;pimgI=0;
+ const gal=p.img?[face(p),back(p),`<img src="${$('.slide').style.backgroundImage.slice(5,-2)}" alt="Lookbook">`]:[`<div class="flat big ${p.cat}">${p.art()}</div>`,mock(p),`<div class="detail ${p.cat}">${p.art()}</div>`];
+ const glabels=p.img?['Product','On body','Lookbook']:['Design','On the wall','Detail'];
+ const rec=P.filter(q=>q.ch===p.ch&&q.id!==p.id&&!q.soon).slice(0,4);
+ const c=CH[p.ch];
+ prodV.innerHTML=`<div class="sec pd">
+  <nav class="crumb mono" aria-label="Breadcrumb"><a href="#shop">Shop</a><span>/</span><a href="#shop-${p.ch}">${c.n}</a><span>/</span><span>${p.type}</span></nav>
+  <div class="pd-grid">
+   <div class="gal"><div class="gal-main" id="galMain">${gal.map((g,i)=>`<div class="gslide${p.img?' photo':''}" data-i="${i}" ${i?'hidden':''}>${g}</div>`).join('')}<span class="pnum mono">${p.no} / ${String(P.length).padStart(3,'0')}</span></div>
+    <div class="gal-thumbs" role="tablist">${gal.map((g,i)=>`<button class="gthumb${p.img?' photo':''}" role="tab" aria-selected="${i===0}" data-i="${i}"><span class="gt">${g}</span><span class="mono">${glabels[i]}</span></button>`).join('')}</div></div>
+   <div class="info">
+    <p class="kicker mono">${c.k} ${c.n} · ${p.tx||'TX-001'} · ${p.sku}</p>
+    <h1 class="head pd-title">${p.n}</h1>
+    <p class="pd-price"><b id="pdPrice">$${pv?pv.price:p.price}</b>${p.soon?'<span class="soon mono">Incoming · TX-002</span>':''}</p>
+    <p class="pd-lore">${p.lore}</p>
+    ${p.soon?'':`<div class="opt"><div class="opt-h mono"><span>${p.ch==='wear'?'Size':p.cat==='poster'?'Size':'Format'}</span>${p.ch==='wear'&&!p.sizes?'<button class="link mono" id="sgBtn" aria-expanded="false">Size guide</button>':''}</div>
+     <div class="opts" role="radiogroup" aria-label="Options">${vs.map(x=>`<button class="optb" role="radio" aria-checked="${pv&&pv.v===x.v}" data-v="${x.v}">${x.l}${p.ch!=='wear'&&vs.length>1?`<span class="mono">$${x.price}</span>`:''}</button>`).join('')}</div>
+     ${p.ch==='wear'&&!p.sizes?`<div class="sg" id="sg" hidden><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody>${SIZES.map((s,i)=>`<tr><td>${s}</td><td>${56+i*3} cm</td><td>${70+i*2} cm</td></tr>`).join('')}</tbody></table></div>`:''}
+     <p class="opt-err mono" id="optErr" role="alert"></p></div>
+    <div class="buy"><div class="qty mono" aria-label="Quantity"><button id="qMinus" aria-label="Fewer">−</button><span id="qN">1</span><button id="qPlus" aria-label="More">+</button></div><button class="add" id="pdAdd">Add to bag <span>+</span></button></div>
+    ${p.art?`<button class="try mono" id="pdTry">Try it on your wall ↗</button>`:''}`}
+    ${p.soon?`<form class="notify" id="notifyF" novalidate><label for="nEmail" class="mono">Get a heads-up when it lands</label><div><input id="nEmail" type="email" placeholder="Your email" autocomplete="email"><button type="submit">Notify me</button></div><p class="mono" id="nMsg" role="status"></p></form>`:''}
+    <div class="acc">${[['Details',`<ul>${p.det.map(d=>`<li>${d}</li>`).join('')}</ul>`],['Shipping & returns','<p>Ships in 2–4 working days, tracked worldwide. Posters ship rolled in a tube. Free returns within 14 days on unworn apparel and undamaged prints.</p>'],['The signal','<p>Every HypeCartel drop is a numbered transmission. This piece belongs to '+(p.tx||'TX-001')+', broadcast from 34.0522° N, 118.2437° W.</p>']].map(([h,b],i)=>`<details ${i===0?'open':''}><summary class="mono">${h}</summary>${b}</details>`).join('')}</div>
+   </div>
+  </div>
+  ${rec.length?`<div class="rec"><div class="sec-h"><div><p class="kicker mono">${c.k} ${c.n}</p><h2 class="head">${p.ch==='wear'?'Complete the fit':'Complete the wall'}</h2></div><a class="mono link" href="#shop-${p.ch}">View all ${c.n} →</a></div><div class="sgrid">${rec.map(q=>`<div class="pwrap"><a class="pcard" href="#p-${q.id}" data-circle><div class="pimg${q.img?' photo':''}"><div class="pa">${face(q)}</div><i class="lead"></i><div class="pb">${back(q)}</div><span class="pnum mono">${q.no}</span></div><div class="pmeta"><span class="roll"><span>${q.n}</span><span>${q.n}</span></span><span class="price mono">${priceLabel(q)}</span></div></a></div>`).join('')}</div></div>`:''}
+ </div>`;
+ const setImg=i=>{pimgI=i;$$('#galMain .gslide').forEach(s=>s.hidden=+s.dataset.i!==i);$$('.gthumb').forEach(t=>t.setAttribute('aria-selected',+t.dataset.i===i))};
+ $$('.gthumb').forEach(t=>t.onclick=()=>setImg(+t.dataset.i));
+ $('#galMain').addEventListener('keydown',e=>{});
+ prodV.querySelector('.gal').addEventListener('keydown',e=>{if(e.key==='ArrowRight')setImg((pimgI+1)%gal.length);if(e.key==='ArrowLeft')setImg((pimgI-1+gal.length)%gal.length)});
+ $$('.optb').forEach(b=>b.onclick=()=>{pv=vs.find(x=>x.v===b.dataset.v);$$('.optb').forEach(x=>x.setAttribute('aria-checked',x===b));$('#pdPrice').textContent='$'+pv.price;$('#optErr').textContent=''});
+ const sg=$('#sgBtn');if(sg)sg.onclick=()=>{const o=$('#sg').hidden;$('#sg').hidden=!o;sg.setAttribute('aria-expanded',o)};
+ if($('#qMinus')){$('#qMinus').onclick=()=>{pq=Math.max(1,pq-1);$('#qN').textContent=pq};$('#qPlus').onclick=()=>{pq=Math.min(9,pq+1);$('#qN').textContent=pq};
+  $('#pdAdd').onclick=e=>{if(!pv){$('#optErr').textContent='Pick a size first.';return}add(p,pv.v,pq,e,pv.price)}}
+ const tr=$('#pdTry');if(tr)tr.onclick=()=>{location.hash='#wall';setTimeout(()=>{H.addToWall(p.id);$('#wallCanvas').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})},450)};
+ const nf=$('#notifyF');if(nf)nf.onsubmit=e=>{e.preventDefault();const v=$('#nEmail').value.trim();$('#nMsg').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?"You're on the list. We'll ping you when it lands.":'That email looks off. Check it and try again.'};
+}
+function add(p,v,q,e,price){const pr=price??(variants(p).find(x=>x.v===v)||{price:p.price}).price;
+ addToBag(p.n,e.clientX,e.clientY,{name:p.n,variant:v,price:pr,qty:q,id:p.id})}
+
+/* router */
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+ if(h==='shop'||h.startsWith('shop-')){const c=h.split('-')[1];shopCh=CH[c]?c:'all';shopType='all';renderShop();show(shopV);scrollTo(0,0)}
+ else if(h.startsWith('p-')){renderProduct(h.slice(2));show(prodV);scrollTo(0,0)}
+ else{const was=home.hidden;show(home);const t=h&&document.getElementById(h);if(t&&home.contains(t))setTimeout(()=>t.scrollIntoView({behavior:was||reduce?'auto':'smooth'}),was?30:0);else if(was)scrollTo(0,0)}
+ closeBag()}
+addEventListener('hashchange',route);
+
+/* bag drawer */
+const drawer=$('#bagD'),scrim=$('#bagScrim');
+function thumb(it){const p=PI[it.id];if(p)return p.img?`<img src="${p.img}" alt="">`:`<div class="flat ${p.cat}">${p.art()}</div>`;return '<div class="flat wallk mono">WALL<br>KIT</div>'}
+window.renderBag=()=>{const L=$('#bagList');const sub=BAG.reduce((a,b)=>a+b.price*b.qty,0);
+ L.innerHTML=BAG.length?BAG.map((it,i)=>`<li class="bitem"><div class="bth">${thumb(it)}</div><div class="bin"><b>${it.name}</b><span class="mono">${it.variant||''}</span><div class="qty mono sm"><button data-i="${i}" data-d="-1" aria-label="Fewer">−</button><span>${it.qty}</span><button data-i="${i}" data-d="1" aria-label="More">+</button></div></div><div class="bpr"><span class="mono">$${it.price*it.qty}</span><button class="link mono" data-rm="${i}">Remove</button></div></li>`).join(''):'<li class="bempty"><span class="head">Your bag is empty</span><a href="#shop" class="mono link">Browse the shop →</a></li>';
+ $('#bagSub').textContent='$'+sub;$('#bagCountD').textContent=bagN;$('#bagCheckout').disabled=!BAG.length;
+ $$('#bagList [data-d]').forEach(b=>b.onclick=()=>{const it=BAG[+b.dataset.i];it.qty+=+b.dataset.d;if(it.qty<1)BAG.splice(+b.dataset.i,1);syncBag()});
+ $$('#bagList [data-rm]').forEach(b=>b.onclick=()=>{BAG.splice(+b.dataset.rm,1);syncBag()})};
+function syncBag(){bagN=BAG.reduce((a,b)=>a+b.qty,0);$('#bagN').textContent=bagN;renderBag()}
+function openBag(){renderBag();drawer.hidden=scrim.hidden=false;requestAnimationFrame(()=>{drawer.classList.add('in');scrim.classList.add('in')});$('#bagClose').focus()}
+function closeBag(){if(drawer.hidden)return;drawer.classList.remove('in');scrim.classList.remove('in');setTimeout(()=>{drawer.hidden=scrim.hidden=true},350)}
+$('#bag').addEventListener('click',e=>{e.preventDefault();openBag()});
+$('#bagClose').onclick=closeBag;scrim.onclick=closeBag;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBag()});
+$('#bagCheckout').onclick=()=>{$('#bagNote').textContent='Checkout opens at launch. Your bag is saved on this page for now.'};
+renderBag();
+/* first load */
+route();
 })();
 
 /* footer easter egg */
