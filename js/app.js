@@ -666,17 +666,17 @@ function enter(v){v.classList.remove('enter');void v.offsetWidth;if(!reduce)v.cl
 function navState(h){const k=h.startsWith('shop')||h.startsWith('p-')?'shop':h==='wall'?'wall':'home';$$('.bnav [data-nav]').forEach(a=>a.toggleAttribute('aria-current',false));const a=$(`.bnav [data-nav="${k}"]`);if(a)a.setAttribute('aria-current','page')}
 function route(){const h=decodeURIComponent(location.hash.slice(1));navState(h);if(!h.startsWith('p-'))sbuy(null);
  if(h==='shop'||h.startsWith('shop-')){const c=h.split('-')[1];shopCh=CH[c]?c:'all';shopType='all';renderShop();show(shopV);hcTop();[...shopV.querySelectorAll('.shop-h,.stabs,.shop-tools')].forEach((el,i)=>el.style.setProperty('--i',i));[...shopV.querySelectorAll('.pwrap')].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,12)));enter(shopV)}
- else if(h.startsWith('p-')){renderProduct(h.slice(2));show(prodV);hcTop();enter(prodV)}
+ else if(h.startsWith('p-')){renderProduct(h.slice(2));if(window.__hcMorph){const g=$('#galMain');if(g)g.style.opacity='0'}show(prodV);hcTop();enter(prodV)}
  else{const was=home.hidden;show(home);const t=h&&document.getElementById(h);if(t&&home.contains(t))setTimeout(()=>hcScrollTo(t,was),was?30:0);else if(was)hcTop()}
  closeBag()}
 addEventListener('hashchange',route);
 /* card -> product morph */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#p-"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||reduce)return;const box=a.querySelector('.pimg,.img');if(!box)return;
- e.preventDefault();const r=box.getBoundingClientRect();const face=box.querySelector('.pa,.a');const m=document.createElement('div');m.className='morph';
+ e.preventDefault();window.__hcMorph=true;const r=box.getBoundingClientRect();const face=box.querySelector('.pa,.a');const m=document.createElement('div');m.className='morph';
  m.innerHTML=face?(face.tagName==='IMG'?`<img src="${face.src}" alt="">`:face.innerHTML):'';Object.assign(m.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(m);
  location.hash=a.getAttribute('href');
- setTimeout(()=>{const g=$('#galMain');if(!g){m.remove();return}g.style.opacity='0';const t=g.getBoundingClientRect();requestAnimationFrame(()=>Object.assign(m.style,{left:t.left+'px',top:t.top+'px',width:t.width+'px',height:t.height+'px'}));
-  setTimeout(()=>{g.style.transition='opacity .25s';g.style.opacity='1';m.style.opacity='0';setTimeout(()=>m.remove(),320)},780)},40)},true);
+ setTimeout(()=>{const g=$('#galMain');if(!g){m.remove();window.__hcMorph=false;return}g.style.opacity='0';const t=g.getBoundingClientRect();requestAnimationFrame(()=>Object.assign(m.style,{left:t.left+'px',top:t.top+'px',width:t.width+'px',height:t.height+'px'}));
+  setTimeout(()=>{g.style.transition='opacity .25s';g.style.opacity='1';m.style.opacity='0';setTimeout(()=>{m.remove();window.__hcMorph=false},320)},780)},40)},true);
 
 
 /* bag drawer */
