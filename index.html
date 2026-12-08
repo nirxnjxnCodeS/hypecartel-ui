@@ -50,6 +50,8 @@
     <a href="#shop-wall" class="head" data-img="assets/img/lookbook-hero.jpg"><small>CH.02</small>Wall</a>
     <a href="#shop-wax" class="head" data-img="assets/img/lookbook-interior.jpg"><small>CH.03</small>Wax</a>
     <a href="#shop-objects" class="head" data-img="assets/img/lookbook-store.jpg"><small>CH.04</small>Objects</a>
+    <a href="#archive" class="head" data-img="assets/img/tee.jpg"><small>ALL</small>Archive</a>
+    <a href="#fit" class="head" data-img="assets/img/tee.jpg"><small>FIT</small>Fit room</a>
     <a href="#tune" class="head" data-img="assets/img/tee.jpg"><small>TX</small>Tune in</a>
   </nav>
   <div class="menu-foot mono"><span>Bag · Tune in for TX-002</span><span>Instagram · TikTok</span><span>34.0522° N, 118.2437° W</span></div>
@@ -246,10 +248,13 @@
     <div class="shop-h"><div><p class="kicker mono" id="shopKick">All channels</p><h1 class="head" id="shopTitle">Shop</h1><p id="shopDesc"></p></div><span class="mono" id="shopCount" style="color:var(--muted)"></span></div>
     <nav class="stabs" id="shopTabs" aria-label="Channels"></nav>
     <div class="shop-tools"><div class="chips" id="shopTypes" role="group" aria-label="Type"></div>
+      <div class="vmode mono" role="group" aria-label="View"><button class="chip-btn" data-m="grid" aria-pressed="true">Grid</button><button class="chip-btn" data-m="index" aria-pressed="false">Index</button><a class="chip-btn" href="#archive">Archive ↗</a><a class="chip-btn" href="#fit">Fit room ↗</a></div>
       <label class="mono" style="color:var(--muted);display:flex;gap:8px;align-items:center">Sort <select id="shopSort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div>
     <div class="sgrid" id="shopGrid"></div>
   </section>
 </div>
+<!-- FIT ROOM -->
+<div id="fitView" class="view" hidden></div>
 <!-- PRODUCT VIEW -->
 <div id="productView" class="view" hidden></div>
 </main>

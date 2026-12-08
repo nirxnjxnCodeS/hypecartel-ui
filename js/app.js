@@ -628,8 +628,9 @@ const priceLabel=p=>(p.from?'from ':'')+INR(p.price);
 const fmtLine=p=>p.ch==='wear'?(p.sizes||SIZES).join(' · '):p.cat==='poster'?'A4–A1':p.cat==='flag'?'90 × 150 cm':p.cat==='sign'?'30 cm':p.cat==='mirror'?'40 × 40 cm':'12"';
 
 /* views */
-const home=$('#homeView'),shopV=$('#shopView'),prodV=$('#productView');
-function show(v){[home,shopV,prodV].forEach(x=>x.hidden=x!==v)}
+const home=$('#homeView'),shopV=$('#shopView'),prodV=$('#productView'),fitV=$('#fitView');
+function show(v){[home,shopV,prodV,fitV].forEach(x=>x.hidden=x!==v)}
+let vmode=store.get('hc-mode')==='index'?'index':'grid';
 let shopCh='all',shopType='all',sort='featured';
 function renderShop(){
  const list=P.filter(p=>shopCh==='all'||p.ch===shopCh);const types=[...new Set(list.map(p=>p.type))];if(!types.includes(shopType))shopType='all';
@@ -640,6 +641,9 @@ function renderShop(){
  $('#shopTabs').innerHTML=['all','wear','wall','wax','objects'].map(k=>`<a href="#shop${k==='all'?'':'-'+k}" class="stab head" aria-current="${k===shopCh}">${k==='all'?'All':CH[k].n}<sup class="mono">${P.filter(p=>k==='all'||p.ch===k).length}</sup></a>`).join('');
  $('#shopTypes').innerHTML=['all',...types].map(t=>`<button class="chip-btn" aria-pressed="${t===shopType}" data-t="${t}">${t==='all'?'All types':t}</button>`).join('');
  $('#shopCount').textContent=`${items.length} ${items.length===1?'piece':'pieces'}`;
+ $$('.vmode [data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===vmode));
+ if(vmode==='index'){const g=$('#shopGrid');g.className='';g.innerHTML=`<ol class="tindex">${items.map(p=>`<li><a class="trow" href="#p-${p.id}" data-id="${p.id}"><span class="tn mono">${p.no}</span><span class="tt head">${p.n}</span><span class="tm2 mono">${p.type}${p.soon?' · Incoming':''}</span><span class="tp mono">${priceLabel(p)}</span><span class="tthumb">${face(p)}</span></a></li>`).join('')}</ol>`;bindPeek();$$('#shopTypes button').forEach(b=>b.onclick=()=>{shopType=b.dataset.t;renderShop()});return}
+ $('#shopGrid').className='sgrid';
  $('#shopGrid').innerHTML=items.map(p=>`<div class="pwrap"><a class="pcard" href="#p-${p.id}" data-circle><div class="pimg${p.img?' photo':''}"><div class="pa">${face(p)}</div><i class="lead" aria-hidden="true"></i><div class="pb">${back(p)}</div><span class="pnum mono">${p.no}</span>${p.soon?'<span class="soon mono">Incoming</span>':''}</div>
   <div class="pmeta"><span class="roll"><span>${p.n}</span><span>${p.n}</span></span><span class="price mono">${priceLabel(p)}</span></div><span class="chip mono"><i style="--c:var(--muted)"></i>${p.type} · ${fmtLine(p)}</span></a>
   ${p.soon?'':`<button class="qadd" data-q="${p.id}" aria-label="Quick add ${p.n}">+</button>`}</div>`).join('');
@@ -703,7 +707,7 @@ function renderProduct(id){const p=PI[id];if(!p){location.hash='#shop';return}
  const nf=$('#notifyF');if(nf)nf.onsubmit=e=>{e.preventDefault();const v=$('#nEmail').value.trim();$('#nMsg').textContent=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)?"You're on the list. We'll ping you when it lands.":'That email looks off. Check it and try again.'};
 }
 
-function extras(p){const fit=p.ch==='wear'&&!p.sizes?`<div class="fit"><p class="mono fit-h">Fit · Oversized</p><p>Cut big on purpose. If you're an M at H&amp;M or Zara, take S for a regular fit or M for the full boxy look.</p><div class="fsz"><label class="mono" for="fH">Height cm</label><input id="fH" type="number" inputmode="numeric" min="140" max="210" placeholder="175"><label class="mono" for="fW">Weight kg</label><input id="fW" type="number" inputmode="numeric" min="35" max="150" placeholder="70"><button class="chip-btn" id="fGo" type="button">Find my size</button></div><p class="mono fit-out" id="fOut" role="status"></p></div>`:'';
+function extras(p){const fit=p.ch==='wear'&&!p.sizes?`<div class="fit"><p class="mono fit-h">Fit · Oversized</p><p>Cut big on purpose. If you're an M at H&amp;M or Zara, take S for a regular fit or M for the full boxy look.</p><div class="fsz"><label class="mono" for="fH">Height cm</label><input id="fH" type="number" inputmode="numeric" min="140" max="210" placeholder="175"><label class="mono" for="fW">Weight kg</label><input id="fW" type="number" inputmode="numeric" min="35" max="150" placeholder="70"><button class="chip-btn" id="fGo" type="button">Find my size</button></div><p class="mono fit-out" id="fOut" role="status"></p><a class="try mono" href="#fit-${p.id}">See it on a body in the Fit room ↗</a></div>`:'';
  return `${fit}<div class="pin"><label class="mono" for="pinIn">Check delivery &amp; COD</label><div class="pin-row"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter pincode" autocomplete="postal-code"><button id="pinGo" type="button">Check</button></div><div class="pin-out mono" id="pinOut" role="status"></div></div>
  <ul class="trust mono"><li>Free shipping over ₹999</li><li>7-day size exchange</li><li>Cash on delivery</li><li>UPI · Cards · Netbanking</li></ul>
  <a class="wa mono" href="https://wa.me/" target="_blank" rel="noopener">Questions? Chat with us on WhatsApp ↗</a>`}
@@ -728,10 +732,105 @@ $('#sbAdd').addEventListener('click',e=>{const b=$('#pdAdd');if(!b)return;if(!pv
 function add(p,v,q,e,price){const pr=price??(variants(p).find(x=>x.v===v)||{price:p.price}).price;
   addToBag(p.n,e.clientX,e.clientY,{name:p.n,variant:v,price:pr,qty:q,id:p.id,flown:true})}
 
+
+$$('.vmode [data-m]').forEach(b=>b.addEventListener('click',()=>{vmode=b.dataset.m;store.set('hc-mode',vmode);renderShop();[...shopV.querySelectorAll('.pwrap,.tindex li')].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,12)));enter(shopV)}));
+/* typographic index: image peek follows cursor */
+const peek=document.createElement('div');peek.className='tpeek';peek.setAttribute('aria-hidden','true');document.body.appendChild(peek);
+let pk={x:0,y:0,tx:0,ty:0,on:false,raf:0};
+function peekLoop(){pk.x+=(pk.tx-pk.x)*.18;pk.y+=(pk.ty-pk.y)*.18;const r=Math.max(-12,Math.min(12,(pk.tx-pk.x)*.12));peek.style.transform=`translate(${pk.x}px,${pk.y}px) translate(-50%,-50%) rotate(${r}deg)`;if(pk.on||Math.abs(pk.tx-pk.x)>.5)pk.raf=requestAnimationFrame(peekLoop);else pk.raf=0}
+function bindPeek(){if(!fine)return;$$('.trow').forEach(r=>{r.addEventListener('pointerenter',e=>{const p=PI[r.dataset.id];peek.innerHTML=face(p);pk.on=true;if(!peek.classList.contains('on')){pk.x=pk.tx=e.clientX+150;pk.y=pk.ty=e.clientY}peek.classList.add('on');if(!pk.raf)pk.raf=requestAnimationFrame(peekLoop)});
+ r.addEventListener('pointermove',e=>{pk.tx=e.clientX+150;pk.ty=e.clientY});r.addEventListener('pointerleave',()=>{pk.on=false;peek.classList.remove('on')})})}
+addEventListener('hashchange',()=>{pk.on=false;peek.classList.remove('on')});
+
+/* archive: infinite draggable canvas */
+const arc=document.createElement('div');arc.className='arc';arc.hidden=true;arc.setAttribute('role','dialog');arc.setAttribute('aria-label','Archive');
+arc.innerHTML=`<div class="arc-bar mono"><span><i class="onair"></i><b>Archive</b> · every piece and frame from TX-001</span><button class="chip-btn" id="arcClose">Close ×</button></div><div class="arc-stage" id="arcStage" data-lenis-prevent></div><p class="arc-hint mono" id="arcHint">Drag, scroll or swipe · tap a piece to open it</p>`;
+document.body.appendChild(arc);
+let arcOn=false,arcRaf=0,lastHash='';
+const lbImgs=()=>[...$$('.slide')].map(s=>(s.style.backgroundImage.match(/url\("?(.*?)"?\)$/)||[])[1]).concat(P.filter(p=>p.alt).map(p=>p.alt)).filter(Boolean);
+function openArc(){if(arcOn)return;arcOn=true;arc.hidden=false;if(window.HCL)HCL.stop();document.body.style.overflow='hidden';requestAnimationFrame(()=>arc.classList.add('in'));
+ const st=$('#arcStage');const mob=innerWidth<900,CELL=mob?170:290,COLS=8,ROWS=mob?7:6,BW=COLS*CELL,BH=ROWS*CELL;
+ const prods=P.filter(p=>!p.soon),lbs=lbImgs();let pi=0,li=0;const tiles=[];
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const isLb=(r*3+c*5)%7===0&&lbs.length;const w=CELL*(isLb?.82:.5+((r*7+c*3)%5)*.07),h=w*1.25;
+  const x=c*CELL+(CELL-w)/2+((r%2)?CELL*.25:0)+(((c*13+r*7)%9)-4)*4,y=r*CELL+(CELL-h)/2+(((c*5+r*11)%9)-4)*5;
+  const el=document.createElement(isLb?'div':'a');el.className='atile'+(isLb?' lb':'');el.style.width=w+'px';el.style.height=h+'px';el.style.setProperty('--d',(Math.random()*.5).toFixed(2)+'s');
+  if(isLb){el.innerHTML=`<div class="pimg photo"><div class="pa"><img src="${lbs[li++%lbs.length]}" alt="" draggable="false"></div></div><span class="cap mono">Lookbook · TX-001</span>`}
+  else{const p=prods[pi++%prods.length];el.href='#p-'+p.id;el.innerHTML=`<div class="pimg${p.img?' photo':''}"><div class="pa">${p.img?`<img src="${p.img}" alt="${p.n}" draggable="false">`:face(p)}</div></div><span class="cap mono">${p.no} · ${p.n} · ${priceLabel(p)}</span>`}
+  st.appendChild(el);tiles.push({el,x,y})}
+ let ox=-(BW-innerWidth)/2,oy=-(BH-innerHeight)/2,vx=reduce?0:-1.2,vy=reduce?0:-.6,drag=null,moved=0;
+ const mod=(a,b)=>((a%b)+b)%b;
+ st.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy,t:performance.now()};moved=0;vx=vy=0;st.setPointerCapture(e.pointerId);st.classList.add('drag');$('#arcHint').classList.add('off')};
+ st.onpointermove=e=>{if(!drag)return;const nx=drag.ox+(e.clientX-drag.x),ny=drag.oy+(e.clientY-drag.y);vx=nx-ox;vy=ny-oy;ox=nx;oy=ny;moved=Math.max(moved,Math.hypot(e.clientX-drag.x,e.clientY-drag.y))};
+ st.onpointerup=st.onpointercancel=()=>{drag=null;st.classList.remove('drag');window.__arcDrag=moved>6;setTimeout(()=>window.__arcDrag=false,60)};
+ st.addEventListener('click',e=>{if(moved>6){e.preventDefault();e.stopPropagation()}},true);
+ st.onwheel=e=>{e.preventDefault();vx-=e.deltaX*.08;vy-=e.deltaY*.08;$('#arcHint').classList.add('off')};
+ (function loop(){if(!arcOn)return;if(!drag){ox+=vx;oy+=vy;vx*=.95;vy*=.95;if(!reduce&&Math.abs(vx)<.15&&Math.abs(vy)<.15){vx+=(-.25-vx)*.02;vy+=(-.12-vy)*.02}}
+  const tilt=Math.max(-8,Math.min(8,vx*.35)),sk=Math.max(-6,Math.min(6,vy*.25));
+  for(const t of tiles){const X=mod(t.x+ox,BW)-CELL,Y=mod(t.y+oy,BH)-CELL;t.el.style.transform=`translate3d(${X}px,${Y}px,0) rotate(${tilt}deg) skewY(${sk*.3}deg)`}
+  arcRaf=requestAnimationFrame(loop)})()}
+function closeArc(){if(!arcOn)return;arcOn=false;cancelAnimationFrame(arcRaf);arc.classList.remove('in');document.body.style.overflow='';if(window.HCL)HCL.start();setTimeout(()=>{if(!arcOn){arc.hidden=true;$('#arcStage').innerHTML='';$('#arcHint').classList.remove('off')}},350)}
+$('#arcClose').onclick=()=>{location.hash=lastHash&&lastHash!=='archive'?'#'+lastHash:'#shop'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&arcOn)$('#arcClose').click()});
+
+/* fit room */
+const BUILD={slim:{sh:.92,ch:.9,wa:.88,hi:.92,n:'Slim'},regular:{sh:1,ch:1,wa:1,hi:1,n:'Regular'},athletic:{sh:1.12,ch:1.08,wa:.98,hi:1,n:'Athletic'},broad:{sh:1.12,ch:1.18,wa:1.2,hi:1.12,n:'Broad'}};
+const FS=['S','M','L','XL','XXL'];
+const fit={h:+(store.get('hc-h')||175),b:store.get('hc-b')||'regular',top:'hoodie',i:1,pants:true,cap:true};
+function fitCalc(){const s=fit.h/175,bf=BUILD[fit.b],body=48*bf.ch*Math.sqrt(s),p2p=(fit.top==='tee'?53:56)+3*fit.i,ease=p2p-body,L=(fit.top==='tee'?72:70)+2*fit.i;
+ const lab=ease<3?'Tight':ease<8?'Regular':ease<15?'Oversized (as designed)':'Too big';const hem=146*s-L-80*s;
+ const len=hem>8?'ends at the hip':hem>0?'ends at the low hip':hem>-8?'covers the seat':'runs long, to the upper thigh';
+ let rec=FS.findIndex((_,i)=>((fit.top==='tee'?53:56)+3*i)-body>=9);if(rec<0)rec=4;return {s,bf,body,p2p,ease,lab,len,rec,L}}
+function fitSVG(){const c=fitCalc(),s=c.s,bf=c.bf,H=fit.h,Y=y=>205-y,i=fit.i;
+ const SW=23*bf.sh,CW=18*bf.ch,WW=15*bf.wa,HW=18*bf.hi,shY=146*s,chY=132*s,waY=104*s,hiY=90*s,crY=80*s,knY=48*s,anY=6*s;
+ let g='';for(let cm=0;cm<=200;cm+=10)g+=`<path d="M-75 ${Y(cm)}h${cm%50?3:6}" stroke="#9b968c" stroke-width=".4"/>${cm%50===0&&cm?`<text x="-67.5" y="${Y(cm)+1.2}" style="font:3px JetBrains Mono,monospace" fill="#8a857b">${cm}</text>`:''}`;
+ g+=`<path d="M-75 ${Y(H)}h150" stroke="#b5b0a6" stroke-width=".3" stroke-dasharray="1.5 1.5"/><text x="73" y="${Y(H)-1.2}" text-anchor="end" style="font:3.2px JetBrains Mono,monospace" fill="#3a3834">${H} CM</text><path d="M-75 ${Y(0)}h150" stroke="#8a857b" stroke-width=".5"/>`;
+ const sk='#cbc4b6',sk2='#bdb6a8';
+ g+=`<g fill="${sk2}"><path d="M${-HW} ${Y(hiY)}L${-HW*.72} ${Y(knY)}L${-HW*.46} ${Y(anY)}L-2.5 ${Y(anY)}L-3 ${Y(knY)}L-1 ${Y(crY)}Z"/><path d="M${HW} ${Y(hiY)}L${HW*.72} ${Y(knY)}L${HW*.46} ${Y(anY)}L2.5 ${Y(anY)}L3 ${Y(knY)}L1 ${Y(crY)}Z"/><ellipse cx="${-HW*.36}" cy="${Y(anY*.4)}" rx="6" ry="2.6"/><ellipse cx="${HW*.36}" cy="${Y(anY*.4)}" rx="6" ry="2.6"/></g>`;
+ g+=`<g stroke="${sk2}" stroke-width="${8*bf.ch}" stroke-linecap="round" fill="none"><path d="M${-SW+2} ${Y(shY-3)}L${-SW-5} ${Y(waY)}L${-SW-3} ${Y(crY+6)}"/><path d="M${SW-2} ${Y(shY-3)}L${SW+5} ${Y(waY)}L${SW+3} ${Y(crY+6)}"/></g>`;
+ g+=`<path fill="${sk}" d="M${-SW} ${Y(shY)}Q0 ${Y(shY+5)} ${SW} ${Y(shY)}L${CW} ${Y(chY)}L${WW} ${Y(waY)}L${HW} ${Y(hiY)}L${HW*.95} ${Y(crY)}L${-HW*.95} ${Y(crY)}L${-HW} ${Y(hiY)}L${-WW} ${Y(waY)}L${-CW} ${Y(chY)}Z" stroke="${sk}" stroke-width="3" stroke-linejoin="round"/>`;
+ const img=(id,w,h,x,top)=>{const p=PI[id];return p&&p.img?`<image class="g" href="${p.img}" x="${x-w/2}" y="${Y(top)}" width="${w}" height="${h}" preserveAspectRatio="none"/>`:''};
+ if(fit.pants){const G=waY+2-anY,ih=G/.9,iw=ih*.771*bf.hi*(1+.035*(i-1));g+=img('pants',iw,ih,0,waY+2+ih*.05)}
+ if(fit.top!=='none'){const tee=fit.top==='tee',G=c.L+(tee?4:24),ih=G/.86,iw=ih*.8*(c.p2p/(tee?56:59))*(.94+.06*bf.sh);g+=img(tee?'tee':'hoodie',iw,ih,0,shY+(tee?4:24)+ih*.07)}
+ g+=`<rect x="-4.6" y="${Y(H-19*s)}" width="9.2" height="${(H-19*s-shY+2)}" fill="${sk}"/><ellipse cx="0" cy="${Y(H-11.5*s)}" rx="9.4" ry="11.4" fill="${sk}"/>`;
+ if(fit.cap){const w=27,h=w/.814;g+=img('cap',w,h,0,H+7)}
+ return {g,c}}
+function drawFit(){const {g,c}=fitSVG();$('#frSvg').innerHTML=g;$('#frHv').textContent=fit.h+' cm';
+ $('#frRead').innerHTML=`<span>${BUILD[fit.b].n} · ${fit.h} cm</span><span>${fit.top==='none'?'':(fit.top==='tee'?'Tee':'Hoodie')+' · '+FS[fit.i]}</span>`;
+ const m=Math.max(2,Math.min(98,(c.ease+2)/22*100));$('#frMeter').style.setProperty('--m',m+'%');
+ $('#frNote').innerHTML=fit.top==='none'?'Pick a top to see the fit.':`${FS[fit.i]} sits <b>${c.lab.toLowerCase()}</b> on you and ${c.len}. ${fit.i===c.rec?'That\'s our pick for you.':`For the intended boxy look we'd go <b>${FS[c.rec]}</b>.`}`;
+ $$('#frSize .optb').forEach(b=>b.setAttribute('aria-checked',+b.dataset.i===fit.i));$$('#frBuild .optb').forEach(b=>b.setAttribute('aria-checked',b.dataset.b===fit.b));$$('#frTop .optb').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===fit.top));
+ $$('#frAlso .optb').forEach(b=>b.setAttribute('aria-checked',!!fit[b.dataset.k]));
+ const items=fitItems();$('#frTot').textContent=INR(items.reduce((a,x)=>a+x.price,0));$('#frItems').textContent=items.map(x=>x.name.split(' ').slice(-1)[0]+(x.variant&&x.variant!=='One size'?' '+x.variant:'')).join(' · ')||'Nothing selected';$('#frAdd').disabled=!items.length}
+function fitItems(){const o=[];if(fit.top!=='none'){const p=PI[fit.top];o.push({name:p.n,variant:FS[fit.i],price:p.price,id:p.id})}if(fit.pants)o.push({name:PI.pants.n,variant:FS[fit.i],price:PI.pants.price,id:'pants'});if(fit.cap)o.push({name:PI.cap.n,variant:'One size',price:PI.cap.price,id:'cap'});return o}
+function renderFit(id){if(id==='tee'||id==='hoodie')fit.top=id;if(id==='pants')fit.pants=true;if(id==='cap')fit.cap=true;fit.i=fitCalc().rec;
+ fitV.innerHTML=`<div class="sec"><div class="sec-h"><div><p class="kicker mono">CH.01 Wear · Fit room</p><h1 class="head" style="margin:0;font-size:clamp(48px,8vw,120px)">Fit room</h1></div><p>Set your height and build, pick a size, and see how the TX-001 pieces sit before you buy. A guide, not a tailor: real fit varies a little.</p></div>
+ <div class="fr-grid"><div class="fr-stage"><svg id="frSvg" viewBox="-75 -4 150 212" role="img" aria-label="Mannequin wearing your selected pieces"></svg><div class="fr-read mono" id="frRead"></div></div>
+ <div class="fr-ctl">
+  <div><div class="opt-h mono"><span>Height</span><b id="frHv"></b></div><input type="range" id="frH" min="150" max="200" step="1" value="${fit.h}" aria-label="Height in centimetres"></div>
+  <div><div class="opt-h mono"><span>Build</span></div><div class="opts" id="frBuild" role="radiogroup" aria-label="Build">${Object.entries(BUILD).map(([k,v])=>`<button class="optb" role="radio" data-b="${k}">${v.n}</button>`).join('')}</div></div>
+  <div><div class="opt-h mono"><span>Top</span></div><div class="opts" id="frTop" role="radiogroup" aria-label="Top"><button class="optb" role="radio" data-t="hoodie">Core Hoodie</button><button class="optb" role="radio" data-t="tee">Static Tee</button><button class="optb" role="radio" data-t="none">None</button></div></div>
+  <div><div class="opt-h mono"><span>Size</span><button class="link mono" id="frRec">Use our pick</button></div><div class="opts" id="frSize" role="radiogroup" aria-label="Size">${FS.map((x,i)=>`<button class="optb" role="radio" data-i="${i}">${x}</button>`).join('')}</div></div>
+  <div class="meter"><div class="opt-h mono" style="margin:0"><span>Fit</span></div><div class="bar" id="frMeter"><i></i></div><div class="lbl mono"><span>Tight</span><span>Regular</span><span>Oversized</span><span>Too big</span></div></div>
+  <p class="frnote" id="frNote"></p>
+  <div><div class="opt-h mono"><span>Complete the fit</span></div><div class="opts" id="frAlso"><button class="optb" data-k="pants">Ops Cargo Pant</button><button class="optb" data-k="cap">Signal Cap</button></div></div>
+  <div class="fr-buy"><div class="row"><span class="mono" id="frItems" style="color:var(--muted)"></span><b id="frTot"></b></div><button class="add" id="frAdd">Add the fit to bag <span>+</span></button></div>
+ </div></div></div>`;
+ $('#frH').oninput=e=>{fit.h=+e.target.value;store.set('hc-h',fit.h);drawFit()};
+ $$('#frBuild .optb').forEach(b=>b.onclick=()=>{fit.b=b.dataset.b;store.set('hc-b',fit.b);drawFit()});
+ $$('#frTop .optb').forEach(b=>b.onclick=()=>{fit.top=b.dataset.t;drawFit()});
+ $$('#frSize .optb').forEach(b=>b.onclick=()=>{fit.i=+b.dataset.i;drawFit()});
+ $$('#frAlso .optb').forEach(b=>b.onclick=()=>{fit[b.dataset.k]=!fit[b.dataset.k];drawFit()});
+ $('#frRec').onclick=()=>{fit.i=fitCalc().rec;drawFit()};
+ $('#frAdd').onclick=e=>{const it=fitItems();if(!it.length)return;it.slice(0,-1).forEach(x=>bagPush(x));const l=it[it.length-1];addToBag(it.length>1?'The fit':l.name,e.clientX,e.clientY,l)};
+ [...fitV.querySelectorAll('.fr-ctl>*')].forEach((el,i)=>el.style.setProperty('--i',i));
+ drawFit()}
+
 /* router */
 function enter(v){v.classList.remove('enter');void v.offsetWidth;if(!reduce)v.classList.add('enter')}
-function navState(h){const k=h.startsWith('shop')||h.startsWith('p-')?'shop':h==='wall'?'wall':'home';$$('.bnav [data-nav]').forEach(a=>a.toggleAttribute('aria-current',false));const a=$(`.bnav [data-nav="${k}"]`);if(a)a.setAttribute('aria-current','page')}
+function navState(h){const k=h.startsWith('shop')||h.startsWith('p-')||h.startsWith('fit')||h==='archive'?'shop':h==='wall'?'wall':'home';$$('.bnav [data-nav]').forEach(a=>a.toggleAttribute('aria-current',false));const a=$(`.bnav [data-nav="${k}"]`);if(a)a.setAttribute('aria-current','page')}
 function route(){const h=decodeURIComponent(location.hash.slice(1));navState(h);if(!h.startsWith('p-'))sbuy(null);
+ if(h==='archive'){openArc();return}if(arcOn)closeArc();lastHash=h;
+ if(h==='fit'||h.startsWith('fit-')){renderFit(h.split('-')[1]);show(fitV);hcTop();enter(fitV);closeBag();return}
  if(h==='shop'||h.startsWith('shop-')){const c=h.split('-')[1];shopCh=CH[c]?c:'all';shopType='all';renderShop();show(shopV);hcTop();[...shopV.querySelectorAll('.shop-h,.stabs,.shop-tools')].forEach((el,i)=>el.style.setProperty('--i',i));[...shopV.querySelectorAll('.pwrap')].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,12)));enter(shopV)}
  else if(h.startsWith('p-')){renderProduct(h.slice(2));if(window.__hcMorph){const g=$('#galMain');if(g)g.style.opacity='0'}show(prodV);hcTop();enter(prodV)}
  else{const was=home.hidden;show(home);const t=h&&document.getElementById(h);if(t&&home.contains(t))setTimeout(()=>hcScrollTo(t,was),was?30:0);else if(was)hcTop()}
@@ -739,7 +838,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));navState(h);
 
 addEventListener('hashchange',route);
 /* card -> product morph */
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#p-"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||reduce)return;const box=a.querySelector('.pimg,.img');if(!box)return;
+document.addEventListener('click',e=>{if(window.__arcDrag)return;const a=e.target.closest('a[href^="#p-"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||reduce)return;const box=a.querySelector('.pimg,.img');if(!box)return;
  e.preventDefault();window.__hcMorph=true;const r=box.getBoundingClientRect();const face=box.querySelector('.pa,.a');const m=document.createElement('div');m.className='morph';
  m.innerHTML=face?(face.tagName==='IMG'?`<img src="${face.src}" alt="">`:face.innerHTML):'';Object.assign(m.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(m);
  location.hash=a.getAttribute('href');
