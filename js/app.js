@@ -78,7 +78,29 @@ let bagN=0,toastT;
 const toast=$('#toast');
 const BAG=[];
 function bagPush(it){const k=it.name+'|'+(it.variant||'');const ex=BAG.find(b=>b.k===k);if(ex)ex.qty+=it.qty||1;else BAG.push(Object.assign({},it,{k,qty:it.qty||1}));bagN=BAG.reduce((a,b)=>a+b.qty,0);$('#bagN').textContent=bagN;if(window.renderBag)window.renderBag()}
+
+/* fly to bag */
+function bagTarget(){const m=$('#bnBag');if(m&&m.offsetParent!==null&&getComputedStyle($('.bnav')).display!=='none')return m;return $('#bag')}
+function hcFly(src,x,y){if(reduce)return;const t=bagTarget();if(!t)return;const tr=t.getBoundingClientRect();let el,r;
+ if(src){r=src.getBoundingClientRect();el=document.createElement('div');el.className='fly';const f=src.querySelector('.pa,.gslide:not([hidden]),.a')||src;el.innerHTML=f.tagName==='IMG'?`<img src="${f.src}" alt="">`:f.innerHTML;
+  const k=Math.min(1,260/Math.max(r.width,r.height));r={left:r.left+r.width*(1-k)/2,top:r.top+r.height*(1-k)/2,width:r.width*k,height:r.height*k}}
+ else{el=document.createElement('div');el.className='fly dot';r={left:x-9,top:y-9,width:18,height:18}}
+ Object.assign(el.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(el);
+ const dx=tr.left+tr.width/2-(r.left+r.width/2),dy=tr.top+tr.height/2-(r.top+r.height/2),s=Math.max(.06,16/Math.max(r.width,1));
+ const lift=Math.min(-80,dy*.2-140);
+ const an=el.animate([{transform:'translate(0,0) scale(1) rotate(0deg)',opacity:1},{transform:`translate(${dx*.45}px,${lift}px) scale(${Math.max(s,.45)}) rotate(-8deg)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(${s}) rotate(4deg)`,opacity:.9}],{duration:820,easing:'cubic-bezier(.55,0,.2,1)'});
+ an.onfinish=()=>{el.remove();[t,$('#bag')].forEach(b=>{if(!b)return;b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')});spark(tr.left+tr.width/2,tr.top+tr.height/2,10,34)}}
+window.hcFly=hcFly;
+/* magnetic buttons */
+if(fine&&!reduce){const MAG='.cta,.add,#menuBtn,.btn-3d,.qadd,.try,#shareBtn';let cur=null;
+ const reset=el=>{el.classList.remove('magon');el.style.transform='';const sp=el.querySelector(':scope>span');if(sp)sp.style.transform=''};
+ document.addEventListener('pointermove',e=>{const m=e.target.closest(MAG);if(cur&&cur!==m){reset(cur);cur=null}if(!m||m.disabled)return;cur=m;m.classList.add('mag','magon');
+  const r=m.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;
+  m.style.transform=`translate(${dx*Math.min(14,r.width*.12)}px,${dy*10}px)`;const sp=m.querySelector(':scope>span');if(sp){sp.classList.add('mag');sp.style.transform=`translate(${dx*8}px,${dy*5}px)`}},{passive:true});
+ document.addEventListener('pointerleave',()=>{if(cur){reset(cur);cur=null}})}
+
 function addToBag(name,x,y,item){
+  if(!(item&&item.flown))hcFly(null,x,y);
   bagPush(item||{name,price:0});
   const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
   $('#toastT').textContent=`${name} added`;$('#toastB').textContent=`Bag (${bagN})`;
@@ -510,6 +532,59 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&R3.open)close3D()})
 $('#r3Add').addEventListener('click',e=>$('#wallAdd').click());
 $('#view3dBtn').addEventListener('click',open3D);
 
+
+/* shareable wall card (story size) */
+async function svgCanvas(svgStr,px){const vb=(svgStr.match(/viewBox="0 0 (\d+) (\d+)"/)||[0,300,300]).slice(1).map(Number);const k=px/Math.max(vb[0],vb[1]);
+ const c=document.createElement('canvas');c.width=Math.round(vb[0]*k);c.height=Math.round(vb[1]*k);const ctx=c.getContext('2d');const m=svgStr.match(/<image href="([^"]+)"[^>]*\/>/);
+ if(m){const open=svgStr.slice(0,svgStr.indexOf('>')+1),inner=svgStr.slice(open.length,svgStr.lastIndexOf('</svg>')),cut=inner.indexOf(m[0]);await drawSVG(ctx,open+inner.slice(0,cut)+'</svg>',c.width,c.height);
+  const ph=await imgFrom(RAW[m[1]]||m[1]);if(ph){const s=Math.max(c.width/ph.width,c.height/ph.height),w=ph.width*s,h=ph.height*s;ctx.drawImage(ph,(c.width-w)/2,(c.height-h)/2,w,h)}await drawSVG(ctx,open+inner.slice(cut+m[0].length)+'</svg>',c.width,c.height)}
+ else await drawSVG(ctx,svgStr,c.width,c.height);return c}
+async function buildShare(){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await document.fonts.ready}catch(e){}
+ x.fillStyle='#0E0E0D';x.fillRect(0,0,W,H);
+ // grain
+ const g=x.createImageData(W,H);for(let i=0;i<g.data.length;i+=4){const v=Math.random()*255;g.data[i]=g.data[i+1]=g.data[i+2]=v;g.data[i+3]=10}x.putImageData(g,0,0);
+ x.fillStyle='#0E0E0D';x.globalAlpha=.6;x.fillRect(0,0,W,H);x.globalAlpha=1;
+ const font=(st,w,sz,fam)=>{x.font=`${st} ${w} ${sz}px ${fam}`;try{x.fontStretch=st==='italic'?'expanded':'normal'}catch(e){}};
+ x.fillStyle='#8A867E';font('normal',500,22,'"JetBrains Mono",monospace');x.fillText('TX-001  ·  34.0522° N, 118.2437° W',72,110);
+ x.fillStyle='#E9E5DD';font('italic',900,150,'Archivo,"Arial Black",sans-serif');x.fillText('HYPE',66,280);x.fillText('CARTEL',66,420);
+ x.fillStyle='#FFD100';x.save();x.translate(700,190);x.beginPath();const R=34,q=R*.18;x.moveTo(0,-R);x.bezierCurveTo(q,-q,q,-q,R,0);x.bezierCurveTo(q,q,q,q,0,R);x.bezierCurveTo(-q,q,-q,q,-R,0);x.bezierCurveTo(-q,-q,-q,-q,0,-R);x.fill();x.restore();
+ x.fillStyle='#8A867E';font('normal',500,24,'"JetBrains Mono",monospace');x.fillText(`MY WALL  ·  ${(cur?cur.n:'CUSTOM').toUpperCase()}  ·  ${pieces.length} PIECES`,72,510);
+ // wall
+ const WX=60,WY=560,WWpx=960,WHpx=600;const cs=getComputedStyle(wall);
+ const gl=Math.min(...pieces.map(p=>p.X-F[p.f].w/2)),gr=Math.max(...pieces.map(p=>p.X+F[p.f].w/2)),gt=Math.min(...pieces.map(p=>p.Y-F[p.f].h/2)),gb=Math.max(...pieces.map(p=>p.Y+F[p.f].h/2));
+ const vw=Math.max(180,Math.min(WW,Math.max(gr-gl+90,(gb-gt+70)/0.625))),vh=vw*.625;const vx=Math.max(0,Math.min(WW-vw,(gl+gr)/2-vw/2)),vy=Math.max(0,Math.min(250-vh,(gt+gb)/2-vh*.42));const k=WWpx/vw;
+ x.fillStyle=WALLC[wall.dataset.wall]||'#26241f';x.fillRect(WX,WY,WWpx,WHpx);
+ const lg=x.createRadialGradient(WX+WWpx/2,WY,10,WX+WWpx/2,WY,WWpx*.6);lg.addColorStop(0,'rgba(255,255,255,.16)');lg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=lg;x.fillRect(WX,WY,WWpx,WHpx);
+ const fsvg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" preserveAspectRatio="none">${FURN[furn].svg.replace(/var\(--furn2\)/g,cs.getPropertyValue('--furn2').trim()||'#363430').replace(/var\(--furn\)/g,cs.getPropertyValue('--furn').trim()||'#0b0b0a')}</svg>`;
+ const fu=URL.createObjectURL(new Blob([fsvg],{type:'image/svg+xml'}));const fi=await imgFrom(fu);if(fi){const fk=fi.width/400,fk2=fi.height/250;x.drawImage(fi,vx*fk,vy*fk2,vw*fk,vh*fk2,WX,WY,WWpx,WHpx)}URL.revokeObjectURL(fu);
+ if(vy+vh>244){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(WX,WY+(244-vy)*k,WWpx,(vy+vh-244)*k)}
+ x.save();x.beginPath();x.rect(WX,WY,WWpx,WHpx);x.clip();
+ for(const p of [...pieces].sort((a,b)=>(+a.el.style.zIndex)-(+b.el.style.zIndex))){const pc=await svgCanvas(DI[p.d].a(),700);const w=F[p.f].w*k,h=w*pc.height/pc.width;
+  x.save();x.translate(WX+(p.X-vx)*k,WY+(p.Y-vy)*k);x.rotate(p.r*Math.PI/180);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=18;x.shadowOffsetY=10;x.drawImage(pc,-w/2,-h/2,w,h);x.restore()}
+ x.restore();x.strokeStyle='rgba(233,229,221,.12)';x.lineWidth=2;x.strokeRect(WX,WY,WWpx,WHpx);
+ // footer
+ const sum=pieces.reduce((a,p)=>a+F[p.f].p,0),tot=pieces.length>=3?Math.round(sum*.85):sum;
+ x.fillStyle='#E9E5DD';font('normal',700,96,'Archivo,"Arial Black",sans-serif');x.fillText('BUILD YOURS',66,1330);
+ x.fillStyle='#8A867E';font('normal',500,26,'"JetBrains Mono",monospace');x.fillText('HYPECARTEL.COM/WALL',72,1390);
+ x.fillStyle='#FFD100';x.fillRect(72,1450,560,74);x.fillStyle='#0E0E0D';font('normal',700,30,'"JetBrains Mono",monospace');
+ x.fillText(pieces.length>=3?`KIT ${INR(tot)}  ·  SAVE ${INR(sum-tot)}`:`${INR(tot)}`,96,1499);
+ x.fillStyle='#E9E5DD';let bx=72;[3,1,4,1,2,3,1,1,4,2,1,3,1,2,4,1,3,2,1,1,3,4,1,2].forEach((w,i)=>{if(i%2===0)x.fillRect(bx,1640,w*4,110);bx+=w*4+4});
+ x.fillStyle='#8A867E';font('normal',500,22,'"JetBrains Mono",monospace');x.fillText('ALL EYES ON US.',72,1800);x.textAlign='right';x.fillText('OWN THE CULTURE.',W-72,1800);x.textAlign='left';
+ return c}
+const shareOv=document.createElement('div');shareOv.className='share-ov';shareOv.hidden=true;shareOv.setAttribute('role','dialog');shareOv.setAttribute('aria-modal','true');shareOv.setAttribute('aria-label','Share your wall');document.body.appendChild(shareOv);
+let shareURL=null;
+function closeShare(){shareOv.classList.remove('in');setTimeout(()=>{shareOv.hidden=true;if(shareURL){URL.revokeObjectURL(shareURL);shareURL=null}},300);if(window.HCL)HCL.start()}
+async function openShare(){if(!pieces.length)return;shareOv.hidden=false;if(window.HCL)HCL.stop();shareOv.innerHTML='<p class="share-load mono">Printing your wall…</p>';requestAnimationFrame(()=>shareOv.classList.add('in'));
+ const c=await buildShare();const blob=await new Promise(r=>c.toBlob(r,'image/png'));shareURL=URL.createObjectURL(blob);
+ shareOv.innerHTML=`<div class="share-box"><img src="${shareURL}" alt="Your HypeCartel wall, story-sized image"><div class="sx"><p class="kicker mono">Story-ready · 1080 × 1920</p><h3 class="head">Share your wall</h3><p>Long-press the image on your phone, or right-click on desktop, to save it. Then post it to your story and tag @hypecartel.</p><div class="row"><button class="add" id="shCopy">Copy image <span>⧉</span></button><button class="chip-btn" id="shClose">Close</button></div><p class="mono" id="shMsg" role="status" style="color:var(--fg)"></p></div></div>`;
+ $('#shClose').onclick=closeShare;
+ $('#shCopy').onclick=()=>{try{navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>$('#shMsg').textContent='Copied. Paste it into your story or a chat.',()=>$('#shMsg').textContent='Copy is blocked here. Long-press or right-click the image to save it.')}catch(e){$('#shMsg').textContent='Copy is blocked here. Long-press or right-click the image to save it.'}};
+ $('#shClose').focus()}
+shareOv.addEventListener('click',e=>{if(e.target===shareOv)closeShare()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shareOv.hidden)closeShare()});
+$('#shareBtn').addEventListener('click',openShare);
+
 window.HCART={DES,DI,F,addToWall:id=>{select(null);addOrSwap(id)}};
 drawFurn();applyLayout(LAYOUTS.find(L=>L.id==='flank'));
 })();
@@ -626,6 +701,11 @@ function renderProduct(id){const p=PI[id];if(!p){location.hash='#shop';return}
  {let sx=null;const gm=$('#galMain');gm.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});gm.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)setImg((pimgI+(dx<0?1:-1)+gal.length)%gal.length);sx=null},{passive:true})}
  [...prodV.querySelectorAll('.info>*')].forEach((el,i)=>el.style.setProperty('--i',i));
  sbuy(p);
+ if(fine){const gm=$('#galMain');const L=document.createElement('div');L.className='lens';L.innerHTML='<div class="li"></div><i></i>';gm.appendChild(L);const Z=2.4,R=95;
+  gm.addEventListener('pointerenter',()=>{const sl=gm.querySelector('.gslide:not([hidden])');if(!sl)return;const li=L.querySelector('.li');li.innerHTML=sl.innerHTML;const r=gm.getBoundingClientRect();li.style.width=r.width*Z+'px';li.style.height=r.height*Z+'px';L.classList.add('on');gm.classList.add('lensing')});
+  gm.addEventListener('pointermove',e=>{const r=gm.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;L.style.left=(x-R)+'px';L.style.top=(y-R)+'px';const li=L.querySelector('.li');li.style.left=(-x*Z+R)+'px';li.style.top=(-y*Z+R)+'px'});
+  gm.addEventListener('pointerleave',()=>{L.classList.remove('on');gm.classList.remove('lensing')});
+  $$('.gthumb').forEach(t=>t.addEventListener('click',()=>{L.classList.remove('on')}))}
  $('#galMain').addEventListener('keydown',e=>{});
  prodV.querySelector('.gal').addEventListener('keydown',e=>{if(e.key==='ArrowRight')setImg((pimgI+1)%gal.length);if(e.key==='ArrowLeft')setImg((pimgI-1+gal.length)%gal.length)});
  $$('.optb').forEach(b=>b.onclick=()=>{pv=vs.find(x=>x.v===b.dataset.v);$$('.optb').forEach(x=>x.setAttribute('aria-checked',x===b));$('#pdPrice').textContent=INR(pv.price);if($('#sbP'))$('#sbP').textContent=INR(pv.price)+' · '+pv.v;$('#optErr').textContent=''});
@@ -659,7 +739,8 @@ function sbuy(p){const bar=$('#sbuy');if(sbIO){sbIO.disconnect();sbIO=null}bar.c
 $('#sbAdd').addEventListener('click',e=>{const b=$('#pdAdd');if(!b)return;if(!pv){hcScrollTo($('.opt'));$('#optErr').textContent='Pick a size first.';return}b.click()});
 
 function add(p,v,q,e,price){const pr=price??(variants(p).find(x=>x.v===v)||{price:p.price}).price;
- addToBag(p.n,e.clientX,e.clientY,{name:p.n,variant:v,price:pr,qty:q,id:p.id})}
+ const src=(e.target.closest&&e.target.closest('.pwrap'))?e.target.closest('.pwrap').querySelector('.pimg'):$('#galMain');hcFly(src,e.clientX,e.clientY);
+ addToBag(p.n,e.clientX,e.clientY,{name:p.n,variant:v,price:pr,qty:q,id:p.id,flown:true})}
 
 /* router */
 function enter(v){v.classList.remove('enter');void v.offsetWidth;if(!reduce)v.classList.add('enter')}
@@ -669,7 +750,23 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));navState(h);
  else if(h.startsWith('p-')){renderProduct(h.slice(2));if(window.__hcMorph){const g=$('#galMain');if(g)g.style.opacity='0'}show(prodV);hcTop();enter(prodV)}
  else{const was=home.hidden;show(home);const t=h&&document.getElementById(h);if(t&&home.contains(t))setTimeout(()=>hcScrollTo(t,was),was?30:0);else if(was)hcTop()}
  closeBag()}
-addEventListener('hashchange',route);
+
+/* signal-loss wipe between views */
+const viewOf=h=>h.startsWith('p-')?'p':(h==='shop'||h.startsWith('shop-'))?'s':'h';
+let lastView=viewOf(decodeURIComponent(location.hash.slice(1)));
+const sw=document.createElement('div');sw.className='sigwipe';sw.setAttribute('aria-hidden','true');document.body.appendChild(sw);
+function wipeLabel(h){if(h.startsWith('p-')){const p=PI[h.slice(2)];return p?[`${CH[p.ch].k} · ${p.no}`,p.n]:['TX-001','Product']}
+ if(h==='shop'||h.startsWith('shop-')){const c=CH[h.split('-')[1]];return c?[`${c.k} · Tuning`,c.n]:['All channels','Shop']}
+ return h==='wall'?['CH.02 · Tuning','Build your wall']:h==='tune'?['FM 103.4','Tune in']:['TX-001 · Home','HypeCartel']}
+let wipeT=[];
+function sigWipe(h,mid){wipeT.forEach(clearTimeout);wipeT=[];const [k,n]=wipeLabel(h);const g=($('#grain')||{}).style?$('#grain').style.backgroundImage:'';
+ let bars='';for(let i=0;i<5;i++)bars+=`<i class="bar${i===2?' y':''}" style="--t:${Math.random()*92}%;--h:${2+Math.random()*24}px;--x:${(Math.random()*30-15).toFixed(0)}%"></i>`;
+ sw.innerHTML=`<div class="nz" style="background-image:${g}"></div><div class="sl"></div>${bars}<div class="sweep"></div><div class="rd"><span class="mono">${k}</span><b>${n}</b><span class="mono" style="color:var(--muted)">Signal acquired</span></div>`;
+ sw.classList.remove('out');sw.classList.add('on');
+ wipeT.push(setTimeout(mid,150));wipeT.push(setTimeout(()=>{sw.classList.add('out');sw.classList.remove('on')},430));wipeT.push(setTimeout(()=>sw.classList.remove('out'),760))}
+function onHash(){const h=decodeURIComponent(location.hash.slice(1));const v=viewOf(h);const ch=v!==lastView;lastView=v;
+ if(ch&&!window.__hcMorph&&!reduce)sigWipe(h,route);else route()}
+addEventListener('hashchange',onHash);
 /* card -> product morph */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#p-"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||reduce)return;const box=a.querySelector('.pimg,.img');if(!box)return;
  e.preventDefault();window.__hcMorph=true;const r=box.getBoundingClientRect();const face=box.querySelector('.pa,.a');const m=document.createElement('div');m.className='morph';
