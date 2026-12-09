@@ -4,6 +4,7 @@
   "private": true,
   "description": "HypeCartel storefront UI. Static HTML, CSS and JS.",
   "scripts": {
-    "dev": "npx --yes serve -l 5173 ."
+    "dev": "npx --yes serve -l 5173 .",
+    "start": "npx --yes serve -l 5173 ."
   }
 }
