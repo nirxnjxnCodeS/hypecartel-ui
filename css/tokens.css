@@ -1,0 +1,25 @@
+/* Blackout: off-black + bone, yellow kept as a small signal (star, cart, lock). Slanted wide type on the wordmark only; everything else upright. */
+/* Layout: full-bleed black stage. Giant masked wordmark top-left bleeds over a framed lookbook photo on the right; crosshair cursor locks onto products in the photo. Uneven drop grid below. */
+:root{
+  --ink:#0E0E0D; --ink-2:#171715; --line:rgba(233,229,221,.1);
+  --fg:#E9E5DD; --muted:#8A867E; --bone:#E9E5DD; --card:#DEDAD2; --ash:#2A2926;
+  --yellow:#FFD100; --cyan:#00E5FF; --red:#FF3B30; --purple:#8A2BE2;
+  --accent:var(--yellow);
+  --f-display:"Archivo","Arial Black",Impact,sans-serif;
+  --f-body:"Urbanist","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --gut-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+@media (min-width:900px){:root{--gut:max(28px,env(safe-area-inset-left,0px));--gut-r:max(28px,env(safe-area-inset-right,0px))}}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{background:var(--ink);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+@media (hover:hover) and (pointer:fine){body.has-cursor,body.has-cursor a,body.has-cursor button{cursor:none}}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mono{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.head{font-family:var(--f-display);font-style:normal;font-weight:700;font-stretch:100%;letter-spacing:-.01em;line-height:.95;text-transform:uppercase}
+.display{font-family:var(--f-display);font-style:italic;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:.84;text-transform:uppercase}
