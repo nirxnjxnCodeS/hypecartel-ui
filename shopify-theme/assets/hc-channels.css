@@ -1,0 +1,23 @@
+/* ===== The Signal wrapper ===== */
+.kicker{color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.onair{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px;animation:onair 1.6s infinite}
+@keyframes onair{50%{opacity:.25}}
+
+/* channels */
+.chan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.chan{position:relative;display:grid;gap:14px;align-content:start;background:var(--ink);padding:22px 20px 20px;min-height:260px;transition:background .3s}
+.chan:hover,.chan:focus-visible{background:var(--ink-2)}
+.chan .top{display:flex;justify-content:space-between;color:var(--muted)}
+.chan h3{margin:0;font-size:clamp(34px,4vw,56px)}
+.chan p{margin:0;color:var(--muted);max-width:24ch}
+.chan .status{margin-top:auto;display:flex;align-items:center;gap:8px;color:var(--fg)}
+.chan .status i{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.chan .status.off{color:var(--muted)}.chan .status.off i{background:var(--muted)}
+.eq{display:flex;align-items:flex-end;gap:3px;height:28px}
+.eq b{display:block;width:3px;background:var(--fg);opacity:.35;height:20%;transition:height .2s}
+.chan:hover .eq b,.chan:focus-visible .eq b{opacity:1;animation:eq .9s ease-in-out infinite alternate;animation-delay:calc(var(--k)*-90ms)}
+@keyframes eq{0%{height:15%}50%{height:90%}100%{height:40%}}
+.chan .go-arrow{position:absolute;right:20px;bottom:20px;transition:transform .3s}
+.chan:hover .go-arrow{transform:translate(4px,-4px)}
+@media (max-width:899px){.chan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chan{min-height:200px}}
+@media (max-width:480px){.chan-grid{grid-template-columns:1fr}}

@@ -1,0 +1,104 @@
+{%- liquid
+  assign cv = product.selected_or_first_available_variant
+  assign ptype = product.type | downcase
+  assign is_apparel = false
+  if ptype contains 'tee' or ptype contains 'shirt' or ptype contains 'hoodie' or ptype contains 'sweat' or ptype contains 'apparel' or ptype contains 'wear'
+    assign is_apparel = true
+  endif
+  for o in product.options
+    assign on = o | downcase
+    if on == 'size' and is_apparel == false and ptype == blank
+      assign is_apparel = true
+    endif
+  endfor
+  assign coll = product.collections.first
+-%}
+<script type="application/json" id="hc-product-json">
+{
+  "title": {{ product.title | json }},
+  "price": {{ product.price | json }},
+  "options": [{%- for o in product.options_with_values -%}{"name": {{ o.name | json }}, "values": {{ o.values | json }}}{% unless forloop.last %},{% endunless %}{%- endfor -%}],
+  "variants": [{%- for v in product.variants -%}{"id": {{ v.id }}, "title": {{ v.title | json }}, "options": {{ v.options | json }}, "price": {{ v.price }}, "compare_at_price": {{ v.compare_at_price | default: 0 }}, "available": {{ v.available | json }}, "featured_media": {% if v.featured_media %}{"id": {{ v.featured_media.id }}}{% else %}null{% endif %}}{% unless forloop.last %},{% endunless %}{%- endfor -%}]
+}
+</script>
+
+<div id="productView" class="view enter" data-product>
+<div class="sec pd">
+  <nav class="crumb mono" aria-label="Breadcrumb"><a href="{{ routes.all_products_collection_url }}">Shop</a><span>/</span>{% if coll %}<a href="{{ coll.url }}">{{ coll.title }}</a><span>/</span>{% endif %}<span>{{ product.type | default: product.title }}</span></nav>
+  <div class="pd-grid">
+    <div class="gal">
+      <div class="gal-main" id="galMain" tabindex="0" aria-label="Product images, use arrow keys">
+        {%- for m in product.media -%}
+          <div class="gslide photo" data-media-id="{{ m.id }}"{% unless forloop.first %} hidden{% endunless %}>
+            {%- if m.media_type == 'image' -%}<img src="{{ m | image_url: width: 1600 }}" alt="{{ m.alt | default: product.title | escape }}" width="1600" height="{{ 1600 | divided_by: m.aspect_ratio | round }}"{% if forloop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+            {%- else -%}{{ m | media_tag: image_size: '1600x' }}{%- endif -%}
+          </div>
+        {%- else -%}
+          <div class="gslide photo" data-media-id="0">{{ 'product-1' | placeholder_svg_tag: 'ph' }}</div>
+        {%- endfor -%}
+        <span class="pnum mono">{{ cv.sku | default: 'HC' }}</span>
+      </div>
+      {%- if product.media.size > 1 -%}
+      <div class="gal-thumbs" role="tablist">
+        {%- for m in product.media -%}<button class="gthumb photo" role="tab" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" type="button"><span class="gt"><img src="{{ m.preview_image | image_url: width: 240 }}" alt="" loading="lazy"></span><span class="mono">{{ forloop.index | prepend: '0' }}</span></button>{%- endfor -%}
+      </div>
+      {%- endif -%}
+    </div>
+
+    <div class="info">
+      <p class="kicker mono">{% if coll %}{{ coll.title }} · {% endif %}{{ section.settings.tx }}{% if cv.sku != blank %} · {{ cv.sku }}{% endif %}</p>
+      <h1 class="head pd-title">{{ product.title }}</h1>
+      <p class="pd-price"><b id="pdPrice">{{ cv.price | money_without_trailing_zeros }}</b> <s class="mono" id="pdCompare"{% unless cv.compare_at_price > cv.price %} hidden{% endunless %}>{{ cv.compare_at_price | money_without_trailing_zeros }}</s>{% unless product.available %}<span class="soon mono">Sold out</span>{% endunless %}</p>
+      <p class="tax mono">Incl. of all taxes</p>
+      {%- if product.description != blank -%}<div class="pd-lore">{{ product.description }}</div>{%- endif -%}
+
+      {%- form 'product', product, id: 'pdForm', novalidate: 'novalidate' -%}
+        <input type="hidden" name="id" id="pdVariant" value="{{ cv.id }}">
+        {%- unless product.has_only_default_variant -%}
+        <div class="opt">
+          {%- for o in product.options_with_values -%}
+          <div class="opt-h mono"><span>{{ o.name }}</span>{% if forloop.first and is_apparel %}<button class="link mono" id="sgBtn" type="button" aria-expanded="false" onclick="var s=document.getElementById('sg');s.hidden=!s.hidden;this.setAttribute('aria-expanded',!s.hidden)">Size guide</button>{% endif %}</div>
+          <div class="opts" role="radiogroup" aria-label="{{ o.name | escape }}" data-option-index="{{ forloop.index0 }}">
+            {%- for val in o.values -%}<button class="optb" type="button" role="radio" aria-checked="false" data-value="{{ val | escape }}">{{ val }}</button>{%- endfor -%}
+          </div>
+          {%- endfor -%}
+          {%- if is_apparel -%}
+          <div class="sg" id="sg" hidden><table><thead><tr><th>Size</th><th>Chest</th><th>Length</th></tr></thead><tbody>
+            {%- assign sizes = 'S,M,L,XL,XXL' | split: ',' -%}{%- for s in sizes -%}<tr><td>{{ s }}</td><td>{{ forloop.index0 | times: 3 | plus: 56 }} cm</td><td>{{ forloop.index0 | times: 2 | plus: 70 }} cm</td></tr>{%- endfor -%}
+          </tbody></table><p class="mono" style="color:var(--muted)">Flat garment measurements. Edit in the theme if your blanks differ.</p></div>
+          {%- endif -%}
+          <p class="opt-err mono" id="optErr" role="alert"></p>
+        </div>
+        {%- else -%}<p class="opt-err mono" id="optErr" role="alert"></p>
+        {%- endunless -%}
+        <div class="buy"><div class="qty mono" aria-label="Quantity"><button id="qMinus" type="button" aria-label="Fewer">−</button><span id="qN">1</span><button id="qPlus" type="button" aria-label="More">+</button></div><button class="add" id="pdAdd" type="button"{% unless product.available %} disabled{% endunless %}>{% if product.available %}Add to bag{% else %}Sold out{% endif %} <span>+</span></button></div>
+      {%- endform -%}
+
+      {%- if is_apparel -%}
+      <div class="fit"><p class="mono fit-h">Fit · Oversized</p><p>{{ section.settings.fit_note }}</p><div class="fsz"><label class="mono" for="fH">Height cm</label><input id="fH" type="number" inputmode="numeric" min="140" max="210" placeholder="175"><label class="mono" for="fW">Weight kg</label><input id="fW" type="number" inputmode="numeric" min="35" max="150" placeholder="70"><button class="chip-btn" id="fGo" type="button">Find my size</button></div><p class="mono fit-out" id="fOut" role="status"></p></div>
+      {%- endif -%}
+      <div class="pin"><label class="mono" for="pinIn">Check delivery &amp; COD</label><div class="pin-row"><input id="pinIn" inputmode="numeric" maxlength="6" placeholder="Enter pincode" autocomplete="postal-code"><button id="pinGo" type="button">Check</button></div><div class="pin-out mono" id="pinOut" role="status"></div></div>
+      <ul class="trust mono"><li>Free shipping over ₹{{ settings.free_shipping_over }}</li><li>7-day size exchange</li><li>Cash on delivery</li><li>UPI · Cards · Netbanking</li></ul>
+      {%- if settings.whatsapp != blank -%}<a class="wa mono" href="https://wa.me/{{ settings.whatsapp | remove: '+' | remove: ' ' }}?text={{ 'Hi! About ' | append: product.title | url_encode }}" target="_blank" rel="noopener">Questions? Chat with us on WhatsApp ↗</a>{%- endif -%}
+
+      <div class="acc">
+        <details open><summary class="mono">Shipping &amp; returns</summary><p>{{ section.settings.shipping }}</p></details>
+        <details><summary class="mono">The signal</summary><p>Every HypeCartel drop is a numbered transmission. This piece belongs to {{ section.settings.tx }}.</p></details>
+      </div>
+    </div>
+  </div>
+
+  {%- if coll and coll.products_count > 1 -%}
+  <div class="rec"><div class="sec-h"><div><p class="kicker mono">{{ coll.title }}</p><h2 class="head">{% if is_apparel %}Complete the fit{% else %}Complete the wall{% endif %}</h2></div><a class="mono link" href="{{ coll.url }}">View all →</a></div>
+    <div class="sgrid">{%- assign n = 0 -%}{%- for q in coll.products -%}{%- if q.id != product.id and n < 4 -%}{%- assign n = n | plus: 1 -%}{% render 'hc-card', product: q, index: n %}{%- endif -%}{%- endfor -%}</div>
+  </div>
+  {%- endif -%}
+</div>
+</div>
+{% schema %}
+{"name":"HC · Product","settings":[
+ {"type":"text","id":"tx","label":"Transmission label","default":"TX-001"},
+ {"type":"textarea","id":"fit_note","label":"Fit note (apparel)","default":"Cut big on purpose. If you're an M at H&M or Zara, take S for a regular fit or M for the full boxy look."},
+ {"type":"textarea","id":"shipping","label":"Shipping & returns","default":"Printed to order and shipped in 3–6 working days across India, tracked. Cash on delivery on most pincodes. Size exchange within 7 days on unworn apparel."}
+]}
+{% endschema %}

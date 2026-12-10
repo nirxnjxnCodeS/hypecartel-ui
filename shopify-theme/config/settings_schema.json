@@ -1,0 +1,28 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "HypeCartel Signal",
+    "theme_version": "0.1.0",
+    "theme_author": "HypeCartel",
+    "theme_documentation_url": "https://github.com/nirxnjxnCodeS/hypecartel-ui",
+    "theme_support_url": "https://github.com/nirxnjxnCodeS/hypecartel-ui"
+  },
+  {
+    "name": "Store",
+    "settings": [
+      {
+        "type": "number",
+        "id": "free_shipping_over",
+        "label": "Free shipping over (\u20b9)",
+        "info": "Shown in the bag progress bar. Set the actual rule in Settings \u2192 Shipping.",
+        "default": 999
+      },
+      {
+        "type": "text",
+        "id": "whatsapp",
+        "label": "WhatsApp number (with country code)",
+        "info": "e.g. 919876543210. Leave empty to hide the link."
+      }
+    ]
+  }
+]

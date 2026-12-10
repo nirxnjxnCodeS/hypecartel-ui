@@ -1,0 +1,23 @@
+{%- comment -%} Product card, same markup as the prototype's shop grid. Usage: render 'hc-card', product: p, index: forloop.index {%- endcomment -%}
+{%- assign p = product -%}
+{%- assign v1 = p.selected_or_first_available_variant -%}
+<div class="pwrap" data-type="{{ p.type | default: 'Piece' | handleize }}">
+  <a class="pcard" href="{{ p.url }}" data-circle>
+    <div class="pimg photo">
+      <div class="pa">{% if p.featured_image %}<img src="{{ p.featured_image | image_url: width: 900 }}" alt="{{ p.featured_image.alt | default: p.title | escape }}" loading="lazy" width="900" height="{{ 900 | divided_by: p.featured_image.aspect_ratio | round }}">{% else %}{{ 'product-1' | placeholder_svg_tag: 'ph' }}{% endif %}</div>
+      <i class="lead" aria-hidden="true"></i>
+      <div class="pb">{% if p.images[1] %}<img src="{{ p.images[1] | image_url: width: 900 }}" alt="{{ p.title | escape }}, alternate view" loading="lazy">{% elsif p.featured_image %}<img src="{{ p.featured_image | image_url: width: 900 }}" alt="" loading="lazy">{% endif %}</div>
+      <span class="pnum mono">{{ index | prepend: '00' | slice: -3, 3 }}</span>
+      {%- unless p.available %}<span class="soon mono">Sold out</span>{% endunless -%}
+    </div>
+    <div class="pmeta"><span class="roll"><span>{{ p.title }}</span><span>{{ p.title }}</span></span><span class="price mono">{% if p.price_varies %}From {% endif %}{{ p.price | money_without_trailing_zeros }}</span></div>
+    <span class="chip mono"><i style="--c:var(--muted)"></i>{{ p.type | default: 'Piece' }}{% if p.variants.size > 1 %} · {{ p.variants.size }} options{% endif %}</span>
+  </a>
+  {%- if p.available -%}
+    {%- if p.has_only_default_variant -%}
+      <button class="qadd" type="button" data-quick-add="{{ v1.id }}" aria-label="Quick add {{ p.title | escape }}">+</button>
+    {%- else -%}
+      <a class="qadd" href="{{ p.url }}" aria-label="Choose options for {{ p.title | escape }}">+</a>
+    {%- endif -%}
+  {%- endif -%}
+</div>

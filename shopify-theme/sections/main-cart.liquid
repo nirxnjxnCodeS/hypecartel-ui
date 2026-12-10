@@ -1,0 +1,27 @@
+<div class="view" id="cartView">
+<section class="sec" aria-labelledby="cartH">
+  <div class="shop-h"><div><p class="kicker mono">Your bag</p><h1 class="head" id="cartH">Bag</h1></div><span class="mono" style="color:var(--muted)">{{ cart.item_count }} {% if cart.item_count == 1 %}piece{% else %}pieces{% endif %}</span></div>
+  {%- if cart.item_count == 0 -%}
+    <p class="mono" style="color:var(--muted);padding:40px 0">Your bag is empty. <a class="link" href="{{ routes.all_products_collection_url }}">Find something loud →</a></p>
+  {%- else -%}
+  <form action="{{ routes.cart_url }}" method="post" class="cartpage">
+    <ul class="bag-list">
+      {%- for item in cart.items -%}
+      <li class="bi">
+        <a href="{{ item.url }}" class="bi-img">{% if item.image %}<img src="{{ item.image | image_url: width: 300 }}" alt="{{ item.image.alt | default: item.product.title | escape }}" loading="lazy">{% endif %}</a>
+        <div class="bi-t"><a href="{{ item.url }}"><b>{{ item.product.title }}</b></a>{% unless item.product.has_only_default_variant %}<span class="mono">{{ item.variant.title }}</span>{% endunless %}<span class="mono">{{ item.final_line_price | money_without_trailing_zeros }}</span></div>
+        <label class="mono">Qty <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" max="10" style="width:56px"></label>
+        <a class="mono link" href="{{ item.url_to_remove }}">Remove</a>
+      </li>
+      {%- endfor -%}
+    </ul>
+    <div class="bag-f" style="position:static;margin-top:30px">
+      <div class="bag-row mono"><span>Subtotal</span><b>{{ cart.total_price | money_without_trailing_zeros }}</b></div>
+      <p class="mono" style="color:var(--muted)">Shipping, UPI, cards and cash on delivery are chosen at checkout.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="chip-btn" type="submit" name="update">Update</button><button class="add" type="submit" name="checkout">Checkout <span>→</span></button></div>
+    </div>
+  </form>
+  {%- endif -%}
+</section>
+</div>
+{% schema %}{"name":"HC · Cart page","settings":[]}{% endschema %}

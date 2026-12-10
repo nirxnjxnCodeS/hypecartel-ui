@@ -1,0 +1,32 @@
+/* ===== Shopify theme glue: multi-page navigation, cart page, rich text ===== */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.16,1,.3,1)}
+#galMain{view-transition-name:hc-product-hero}
+::view-transition-group(hc-product-hero){animation-duration:.6s;animation-timing-function:cubic-bezier(.77,0,.18,1)}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* inner pages sit under the fixed header */
+body.inner #top{min-height:70vh}
+body.inner #top>.shopify-section:first-child>.sec{padding-top:calc(110px + env(safe-area-inset-top,0px))}
+.gslide img,.gthumb img,.tthumb img,.pa img,.pb img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{width:100%;height:100%;background:#1a1a18;fill:#3a3a36}
+.pd-price s{color:var(--muted);margin-left:10px;font-size:.7em}
+.optb.na{opacity:.35;text-decoration:line-through}
+.pager a,.pager span{color:var(--muted)}.pager .current{color:var(--bone)}
+
+/* cart page */
+.cartpage .bag-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.cartpage .bi{display:grid;grid-template-columns:96px 1fr auto auto;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.cartpage .bi-img{display:block;aspect-ratio:4/5;overflow:hidden;background:#1a1a18}
+.cartpage .bi-img img{width:100%;height:100%;object-fit:cover}
+.cartpage .bi-t{display:flex;flex-direction:column;gap:4px}
+.cartpage .bi-t .mono{color:var(--muted)}
+.cartpage input{background:transparent;color:inherit;border:1px solid var(--line);padding:6px 8px;font:inherit}
+.cartpage .bag-row{display:flex;justify-content:space-between;font-size:18px;margin-bottom:10px}
+@media (max-width:640px){.cartpage .bi{grid-template-columns:72px 1fr;}.cartpage .bi label,.cartpage .bi>.link{grid-column:2}}
+
+/* rich text from the Shopify editor */
+.rte{line-height:1.7;max-width:68ch}
+.rte a{text-decoration:underline}
+.rte img{max-width:100%;height:auto}
+.pd-lore p{margin:0 0 .8em}

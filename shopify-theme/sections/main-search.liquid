@@ -1,0 +1,8 @@
+<section class="sec" aria-labelledby="searchH">
+  <div class="shop-h"><div><p class="kicker mono">Search</p><h1 class="head" id="searchH">{% if search.performed %}“{{ search.terms | escape }}”{% else %}Search{% endif %}</h1></div>{% if search.performed %}<span class="mono" style="color:var(--muted)">{{ search.results_count }} results</span>{% endif %}</div>
+  <form action="{{ routes.search_url }}" method="get" role="search" class="tune" style="padding:0;margin:20px 0 40px"><input type="hidden" name="type" value="product"><input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Hoodie, tapestry, flag…" aria-label="Search"><button type="submit">Search →</button></form>
+  {%- if search.performed -%}
+  <div class="sgrid">{%- for r in search.results -%}{%- if r.object_type == 'product' -%}{% render 'hc-card', product: r, index: forloop.index %}{%- endif -%}{%- endfor -%}</div>
+  {%- endif -%}
+</section>
+{% schema %}{"name":"HC · Search","settings":[]}{% endschema %}

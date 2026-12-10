@@ -1,0 +1,62 @@
+{%- liquid
+  assign types = ''
+  for p in collection.products
+    if p.type != blank
+      assign th = p.type | handleize
+      unless types contains th
+        assign types = types | append: th | append: '|' | append: p.type | append: ';'
+      endunless
+    endif
+  endfor
+  assign type_list = types | split: ';'
+-%}
+<div id="shopView" class="view enter" data-collection>
+  <section class="sec" aria-labelledby="shopTitle">
+    <div class="shop-h"><div><p class="kicker mono" id="shopKick">{% if collection.handle == 'all' %}All channels{% else %}Channel{% endif %}</p><h1 class="head" id="shopTitle">{% if collection.handle == 'all' %}Shop{% else %}{{ collection.title }}{% endif %}</h1>{% if collection.description != blank %}<div id="shopDesc">{{ collection.description }}</div>{% endif %}</div><span class="mono" id="shopCount" style="color:var(--muted)">{{ collection.products_count }} {% if collection.products_count == 1 %}piece{% else %}pieces{% endif %}</span></div>
+
+    <nav class="stabs" id="shopTabs" aria-label="Channels">
+      <a href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} aria-current="page"{% endif %}>All</a>
+      {%- for h in section.settings.channels -%}<a href="{{ h.url }}"{% if collection.handle == h.handle %} aria-current="page"{% endif %}>{{ h.title }}</a>{%- endfor -%}
+    </nav>
+
+    <div class="shop-tools">
+      <div class="chips" id="shopTypes" role="group" aria-label="Type">
+        {%- if type_list.size > 1 -%}
+          <button class="chip-btn" data-t="all" aria-pressed="true">All</button>
+          {%- for t in type_list -%}{%- assign tt = t | split: '|' -%}<button class="chip-btn" data-t="{{ tt[0] }}" aria-pressed="false">{{ tt[1] }}</button>{%- endfor -%}
+        {%- endif -%}
+      </div>
+      <div class="vmode mono" role="group" aria-label="View"><button class="chip-btn" data-m="grid" aria-pressed="true">Grid</button><button class="chip-btn" data-m="index" aria-pressed="false">Index</button><a class="chip-btn" href="{{ routes.root_url }}pages/archive">Archive ↗</a></div>
+      <label class="mono" style="color:var(--muted);display:flex;gap:8px;align-items:center">Sort
+        <select id="shopSort">
+          {%- assign cur = collection.sort_by | default: collection.default_sort_by -%}
+          <option value="manual"{% if cur == 'manual' %} selected{% endif %}>Featured</option>
+          <option value="price-ascending"{% if cur == 'price-ascending' %} selected{% endif %}>Price: low to high</option>
+          <option value="price-descending"{% if cur == 'price-descending' %} selected{% endif %}>Price: high to low</option>
+          <option value="created-descending"{% if cur == 'created-descending' %} selected{% endif %}>Newest</option>
+        </select></label>
+    </div>
+
+    {%- paginate collection.products by 48 -%}
+    {%- if collection.products.size == 0 -%}
+      <p class="mono" style="color:var(--muted);padding:60px 0">Nothing on this channel yet. TX-002 is loading.</p>
+    {%- endif -%}
+    <div class="sgrid" id="shopGrid">
+      {%- for p in collection.products -%}{% render 'hc-card', product: p, index: forloop.index %}{%- endfor -%}
+    </div>
+    <div id="shopIndex" hidden>
+      <ol class="tindex">
+        {%- for p in collection.products -%}
+        <li data-type="{{ p.type | default: 'Piece' | handleize }}"><a class="trow" href="{{ p.url }}"><span class="tn mono">{{ forloop.index | prepend: '00' | slice: -3, 3 }}</span><span class="tt head">{{ p.title }}</span><span class="tm2 mono">{{ p.type | default: 'Piece' }}{% unless p.available %} · Sold out{% endunless %}</span><span class="tp mono">{{ p.price | money_without_trailing_zeros }}</span><span class="tthumb">{% if p.featured_image %}<img src="{{ p.featured_image | image_url: width: 500 }}" alt="" loading="lazy">{% endif %}</span></a></li>
+        {%- endfor -%}
+      </ol>
+    </div>
+    {%- if paginate.pages > 1 -%}<nav class="mono pager" aria-label="Pages" style="display:flex;gap:16px;justify-content:center;padding:40px 0">{{ paginate | default_pagination }}</nav>{%- endif -%}
+    {%- endpaginate -%}
+  </section>
+</div>
+{% schema %}
+{"name":"HC · Collection","settings":[
+ {"type":"collection_list","id":"channels","label":"Channel tabs","limit":6}
+]}
+{% endschema %}

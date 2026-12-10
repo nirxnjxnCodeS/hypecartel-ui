@@ -1,0 +1,13 @@
+/* ===== transitions ===== */
+.morph{position:fixed;z-index:112;overflow:hidden;background:var(--card);pointer-events:none;transition:left .75s cubic-bezier(.77,0,.18,1),top .75s cubic-bezier(.77,0,.18,1),width .75s cubic-bezier(.77,0,.18,1),height .75s cubic-bezier(.77,0,.18,1),opacity .3s}
+.morph>*{position:absolute;inset:0;width:100%;height:100%}
+.morph *{transform:none!important;clip-path:none!important;transition:none!important}
+.morph img{object-fit:cover;width:100%;height:100%}
+.view.enter .info>*,.view.enter .crumb,.view.enter .fr-ctl>*,.view.enter .tindex li{animation:rise .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*55ms + .25s)}
+.view.enter .shop-h,.view.enter .stabs,.view.enter .shop-tools{animation:rise .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.view.enter .sgrid>.pwrap{animation:rise .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i,0)*45ms + .15s)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+html{scrollbar-gutter:stable}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}

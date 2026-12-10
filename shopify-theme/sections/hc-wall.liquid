@@ -1,0 +1,81 @@
+
+<section class="sec" id="wall" aria-labelledby="wallH">
+  <div class="sec-h"><div><p class="kicker mono">CH.02 Wall · CH.03 Wax</p><h2 class="head" id="wallH">Build your wall</h2></div><p>Start from one of 19 layouts. We fill it with matching pieces, then you swap, move and resize until it feels like your room.</p></div>
+
+  <div class="step"><b>01</b><span>Pick a layout</span></div>
+  <div class="lay-filters">
+    <div class="chips" role="group" aria-label="Layout style" id="styleChips">
+      <button class="chip-btn" aria-pressed="true" data-s="all">All</button>
+      <button class="chip-btn" aria-pressed="false" data-s="sym">Symmetric</button>
+      <button class="chip-btn" aria-pressed="false" data-s="asym">Asymmetric</button>
+      <button class="chip-btn" aria-pressed="false" data-s="col">Collage</button>
+    </div>
+    <div class="chips" role="group" aria-label="Number of pieces" id="countChips">
+      <button class="chip-btn" aria-pressed="true" data-c="any">Any count</button>
+      <button class="chip-btn" aria-pressed="false" data-c="2-4">2–4</button>
+      <button class="chip-btn" aria-pressed="false" data-c="5-8">5–8</button>
+      <button class="chip-btn" aria-pressed="false" data-c="9-12">9–12</button>
+      <button class="chip-btn" aria-pressed="false" data-c="13-99">13+</button>
+    </div>
+  </div>
+  <div class="lay-wrap">
+    <div class="lay-nav"><button id="layPrev" aria-label="Previous layouts">←</button><button id="layNext" aria-label="Next layouts">→</button></div>
+    <div class="lay-list" id="layList" data-lenis-prevent role="group" aria-label="Layouts"></div>
+  </div>
+
+  <div class="step"><b>02</b><span>Make it yours</span></div>
+  <div class="wset mono">
+    <div class="grp"><span>Wall</span>
+      <button class="wsw" style="--c:#22211e" data-w="black" aria-pressed="true" aria-label="Black wall"></button>
+      <button class="wsw" style="--c:#cfc9bd" data-w="bone" aria-pressed="false" aria-label="Bone wall"></button>
+      <button class="wsw" style="--c:#6f6c66" data-w="concrete" aria-pressed="false" aria-label="Concrete wall"></button>
+      <button class="wsw" style="--c:#E8BE00" data-w="signal" aria-pressed="false" aria-label="Yellow wall"></button>
+    </div>
+    <div class="grp chips" role="group" aria-label="Furniture" id="furnChips">
+      <button class="chip-btn" aria-pressed="true" data-fu="bed">Bed</button>
+      <button class="chip-btn" aria-pressed="false" data-fu="desk">Desk</button>
+      <button class="chip-btn" aria-pressed="false" data-fu="couch">Couch</button>
+      <button class="chip-btn" aria-pressed="false" data-fu="console">Record console</button>
+      <button class="chip-btn" aria-pressed="false" data-fu="none">None</button>
+    </div>
+    <div class="act">
+      <button class="chip-btn btn-3d" id="view3dBtn">View in 3D ↗</button>
+      <button class="chip-btn" aria-pressed="true" id="snapBtn" title="Hold Alt while dragging to place freely">Snap guides</button>
+      <button class="chip-btn" aria-pressed="false" id="sizesBtn">Show sizes</button>
+      <button class="chip-btn" id="shuffleBtn">Shuffle designs ↻</button>
+      <button class="chip-btn" id="clearBtn">Clear</button>
+    </div>
+  </div>
+  <div class="wb">
+    <div class="wall" id="wallCanvas" data-wall="black" aria-label="Wall preview">
+      <div class="light"></div>
+      <svg class="furn" id="furn" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="floor"></div>
+      <div class="wall-empty" id="wallEmpty"><span class="head" style="font-size:clamp(20px,2.4vw,30px);opacity:.6">Empty wall</span><span>Pick a layout above, or drag a piece in.</span></div>
+      <div class="wall-hud mono"><span id="wallName">Wall · 4.0 × 2.5 m</span><span id="wallCount">0 pieces</span></div>
+    </div>
+    <aside class="tray" id="tray" aria-label="Designs">
+      <div class="tray-hint mono" id="trayHint">Tap a design to add it. Select a piece on the wall to swap it.</div>
+      <div class="tray-tabs mono" role="tablist" id="trayTabs">
+        <button role="tab" aria-selected="true" data-f="all">All</button>
+        <button role="tab" aria-selected="false" data-f="poster">Posters</button>
+        <button role="tab" aria-selected="false" data-f="sleeve">Sleeves</button>
+        <button role="tab" aria-selected="false" data-f="record">Records</button>
+        <button role="tab" aria-selected="false" data-f="flag">Flags</button>
+        <button role="tab" aria-selected="false" data-f="sign">Signs</button>
+      </div>
+      <div class="tray-list" id="trayList" data-lenis-prevent></div>
+    </aside>
+  </div>
+  <div class="wall-bar">
+    <div class="sum"><b id="wallTotal">₹0</b><s id="wallWas" class="mono"></s><span class="kit-tag mono" id="kitTag"></span><span class="mono" id="wallSum" style="color:var(--muted)">Nothing on the wall yet</span></div>
+    <button class="chip-btn share" id="shareBtn">Share my wall ↗</button>
+    <button class="add" id="wallAdd" disabled>Notify me when kits drop <span>→</span></button>
+  </div>
+  <p class="placeholder-note">Preview designs: wall kits are in the studio. Shop live pieces in the Wall channel. Sizes are real (A4–A1, 12" sleeves and records, 90 × 150 cm flags); prices are examples. Walls of 3+ pieces ship as a wall kit at 15% off. Prices include GST.</p>
+</section>
+
+
+{% schema %}
+{"name":"HC · Build your wall","settings":[],"presets":[{"name":"HC · Build your wall"}]}
+{% endschema %}
