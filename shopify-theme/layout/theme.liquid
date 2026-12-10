@@ -11,21 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Urbanist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-  {{ 'hc-base.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-tokens.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-intro.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-header.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-hero.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-channels.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-wall.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-shop.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-home.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-india.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-motion.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-mobile.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-interactions.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-discovery.css' | asset_url | stylesheet_tag }}
-  {{ 'hc-theme.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-bundle.css' | asset_url | stylesheet_tag }}
   <script>
     window.HC_SETTINGS = { freeShippingOver: {{ settings.free_shipping_over | default: 999 }} };
     window.HC_ASSETS = {
@@ -36,6 +22,9 @@
   {{ content_for_header }}
 </head>
 <body class="{% if template.name == 'index' %}home{% else %}go inner{% endif %} t-{{ template.name }}">
+{%- if template.name == 'index' -%}
+<script>try{if(sessionStorage.getItem('hc-intro')){document.body.classList.add('go','skip')}else{if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0)}}catch(e){}</script>
+{%- endif -%}
 <div class="progress" id="progress"></div>
 <div class="grain" id="grain" aria-hidden="true"></div>
 <canvas class="spark" id="spark" aria-hidden="true"></canvas>

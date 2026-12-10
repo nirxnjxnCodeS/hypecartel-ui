@@ -30,3 +30,5 @@ body.inner #top>.shopify-section:first-child>.sec{padding-top:calc(110px + env(s
 .rte a{text-decoration:underline}
 .rte img{max-width:100%;height:auto}
 .pd-lore p{margin:0 0 .8em}
+
+.skip .pre{display:none!important}

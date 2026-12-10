@@ -19,7 +19,9 @@ if(fine&&!reduce){const sc=document.createElement('script');sc.src='https://cdn.
 try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');const d=x.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);$('#grain').style.backgroundImage=`url(${c.toDataURL()})`}catch(e){}
 
 /* intro */
-document.body.classList.add('intro');
+/* Shopify: every page is a full load, so the intro plays once per visit; later visits to home (and reloads) skip it */
+const SKIP=document.body.classList.contains('skip');
+if(!SKIP)document.body.classList.add('intro');
 const pre=$('#pre'),stack=$('#stack'),mini=$('#mini');
 const D=store.get('hc-seen')?900:2000; // shorter intro for returning visitors
 mini.innerHTML='<span class="mw">'+[...'HYPECARTEL'].map((c,i)=>`<span class="m"><span style="--i:${i}">${c}</span></span>`).join('')+'</span><i class="reg">✦</i><span class="pre-count" id="count">000</span>';
@@ -34,8 +36,9 @@ let done=false;
 function finish(){ if(done)return; done=true; count.textContent='100';
   pre.classList.add('leaving');
   setTimeout(()=>{document.body.classList.add('go');pre.setAttribute('aria-hidden','true')},380);
-  setTimeout(()=>{pre.remove();document.body.classList.remove('intro');if(window.HCL)HCL.start()},1700); startCycle(); store.set('hc-seen','1'); }
-if(reduce){finish()}
+  setTimeout(()=>{pre.remove();document.body.classList.remove('intro');if(window.HCL)HCL.start()},1700); startCycle(); store.set('hc-seen','1'); try{sessionStorage.setItem('hc-intro','1')}catch(e){} }
+if(SKIP){done=true;pre.remove();setTimeout(startCycle,0)}
+else if(reduce){finish()}
 else{
   requestAnimationFrame(()=>requestAnimationFrame(()=>pre.classList.add('ready')));
   const t0=performance.now();
