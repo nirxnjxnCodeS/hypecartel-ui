@@ -11,6 +11,9 @@
       <span class="chip mono"><i style="--c:var(--muted)"></i>0{{ shown }} · {{ p.type | default: 'Piece' }}</span>
     </a>
 {%- endif -%}{%- endfor -%}
+{%- if shown == 0 and section.settings.collection != blank and request.design_mode -%}
+    <p class="mono" style="grid-column:1/-1;color:var(--yellow,#FFD100);padding:12px 0">Editor note: “{{ section.settings.collection.title }}” has no products this storefront can show. Check each product is Active, has an image and is published to the Online Store sales channel. Showing placeholders until then.</p>
+{%- endif -%}
 {%- if shown == 0 %}
     <a href="#drop" class="card c1 hov" data-circle>
       <div class="img"><img class="a" src="{{ 'hoodie.jpg' | asset_url }}" alt="Black HypeCartel hoodie with yellow and white logo"><i class="lead" aria-hidden="true"></i><img class="b" src="{{ 'hoodie-alt.jpg' | asset_url }}" alt="Model wearing the Cartel Core Hoodie, back view" loading="lazy"></div>
