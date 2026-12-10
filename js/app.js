@@ -77,7 +77,7 @@ $$('.hot').forEach(h=>h.addEventListener('click',e=>{if(!fine&&!e.target.closest
 let bagN=0,toastT;
 const toast=$('#toast');
 const BAG=[];
-function bagPush(it){const k=it.name+'|'+(it.variant||'');const ex=BAG.find(b=>b.k===k);if(ex)ex.qty+=it.qty||1;else BAG.push(Object.assign({},it,{k,qty:it.qty||1}));bagN=BAG.reduce((a,b)=>a+b.qty,0);$('#bagN').textContent=bagN;if(window.renderBag)window.renderBag()}
+function bagPush(it){const k=it.name+'|'+(it.variant||'')+(it.pieces?'|'+it.pieces.map(p=>p.d+p.f).join(','):'');const ex=BAG.find(b=>b.k===k);if(ex)ex.qty+=it.qty||1;else BAG.push(Object.assign({},it,{k,qty:it.qty||1}));bagN=BAG.reduce((a,b)=>a+b.qty,0);$('#bagN').textContent=bagN;if(window.renderBag)window.renderBag()}
 
 /* magnetic buttons */
 if(fine&&!reduce){const MAG='.cta,.add,#menuBtn,.btn-3d,.qadd,.try,#shareBtn';let cur=null;
@@ -94,7 +94,7 @@ function addToBag(name,x,y,item){
   toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2200);
   spark(x,y,14,64);
 }
-$$('[data-add]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const pr=+(((b.closest('.tag')||b).querySelector('.p')||{}).textContent||'0').replace(/[^0-9.]/g,'');addToBag(b.dataset.add,e.clientX,e.clientY,{name:b.dataset.add,variant:'M',price:pr,id:{'Cartel Core Hoodie':'hoodie','Static Graphic Tee':'tee'}[b.dataset.add]})}));
+$$('[data-add]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const pr=+(((b.closest('.tag')||b).querySelector('.p')||{}).textContent||'0').replace(/[^0-9.]/g,'');addToBag(b.dataset.add,e.clientX,e.clientY,{name:b.dataset.add,variant:'M',price:pr,id:{'Cartel Core Hoodie':'hoodie','Shadow Hoodie':'hoodie','Static Graphic Tee':'tee'}[b.dataset.add]})}));
 {const DM={c1:'hoodie',c2:'tee',c3:'pants',c4:'cap'};$$('.card').forEach(c=>{const k=[...c.classList].find(x=>DM[x]);if(k)c.setAttribute('href','#p-'+DM[k])})}
 
 const sc=$('#spark'),sx=sc.getContext('2d');let sparks=[],sRun=false;
@@ -402,7 +402,7 @@ function update(){const n=pieces.length,sum=pieces.reduce((a,p)=>a+F[p.f].p,0);$
  $('#wallCount').textContent=`${n} ${n===1?'piece':'pieces'}${dims}`;$('#wallName').textContent=cur?`${cur.n} · wall 4.0 × 2.5 m`:'Wall · 4.0 × 2.5 m';
  const kit=n>=3,tot=kit?Math.round(sum*.85):sum;$('#wallTotal').textContent=INR(tot);$('#wallWas').textContent=kit?INR(sum):'';$('#kitTag').textContent=kit?`${cur?cur.n+' kit':'Wall kit'} · save ${INR(sum-tot)}`:'';$('#wallSum').textContent=n?`${n} ${n===1?'piece':'pieces'}${cur?' · '+cur.n:''}`:'Nothing on the wall yet';$('#wallAdd').disabled=!n;
  const used=new Set(pieces.map(p=>p.d));$$('.titem').forEach(t=>t.classList.toggle('used',used.has(t.dataset.id)))}
-$('#wallAdd').addEventListener('click',e=>{const n=pieces.length;if(!n)return;{const sum=pieces.reduce((a,p)=>a+F[p.f].p,0),tot=n>=3?Math.round(sum*.85):sum;bagPush({name:(cur?cur.n:'Custom')+(n>=3?' wall kit':' wall'),variant:n+' pieces',price:tot})}const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
+$('#wallAdd').addEventListener('click',e=>{const n=pieces.length;if(!n)return;{const sum=pieces.reduce((a,p)=>a+F[p.f].p,0),tot=n>=3?Math.round(sum*.85):sum;bagPush({name:(cur?cur.n:'Custom')+(n>=3?' wall kit':' wall'),variant:n+' pieces',price:tot,layout:cur?cur.n:'Custom wall',pieces:pieces.map(p=>({d:p.d,f:p.f}))})}const bag=$('#bag');bag.classList.remove('bump');void bag.offsetWidth;bag.classList.add('bump');
  $('#toastT').textContent=n>=3?`${cur?cur.n:'Wall'} kit added · ${n} pieces · 15% off`:`${cur?cur.n:'Your wall'} added · ${n} ${n===1?'piece':'pieces'}`;$('#toastB').textContent=`Bag (${bagN})`;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),2400);spark(e.clientX,e.clientY,16,70)});
 addEventListener('resize',()=>tools());
 
@@ -629,7 +629,7 @@ const fmtLine=p=>p.ch==='wear'?(p.sizes||SIZES).join(' · '):p.cat==='poster'?'A
 
 /* views */
 const home=$('#homeView'),shopV=$('#shopView'),prodV=$('#productView'),fitV=$('#fitView');
-function show(v){[home,shopV,prodV,fitV].forEach(x=>x.hidden=x!==v)}
+function show(v){[home,shopV,prodV,fitV,$('#checkoutView'),$('#orderView')].forEach(x=>x.hidden=x!==v)}
 let vmode=store.get('hc-mode')==='index'?'index':'grid';
 let shopCh='all',shopType='all',sort='featured';
 function renderShop(){
@@ -825,12 +825,112 @@ function renderFit(id){if(id==='tee'||id==='hoodie')fit.top=id;if(id==='pants')f
  [...fitV.querySelectorAll('.fr-ctl>*')].forEach((el,i)=>el.style.setProperty('--i',i));
  drawFit()}
 
+
+/* ===== checkout (Razorpay + Qikink via /api) ===== */
+const coV=$('#checkoutView'),ordV=$('#orderView');
+let coMethod='prepaid',coStatus=null,coBusy=false;
+async function api(path,body){let r;try{r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})}catch(e){throw Object.assign(new Error('Could not reach the checkout server.'),{offline:true})}
+ const j=await r.json().catch(()=>null);if(!j)throw Object.assign(new Error('Checkout server is not running.'),{offline:true});if(!r.ok)throw Object.assign(new Error(j.error||'Request failed'),{data:j,status:r.status});return j}
+const cartPayload=()=>BAG.map(b=>b.pieces?{kit:true,layout:b.layout,qty:b.qty,pieces:b.pieces}:{id:b.id,variant:b.variant,qty:b.qty,name:b.name});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lineThumb(b){const p=PI[b.id];if(p)return p.img?`<img src="${p.img}" alt="">`:`<div class="flat ${p.cat}">${p.art()}</div>`;return '<div class="flat wallk mono">WALL<br>KIT</div>'}
+function localQuote(){const sub=BAG.reduce((a,b)=>a+b.price*b.qty,0),ship=sub>=999||!sub?0:79,pre=coMethod==='prepaid'?Math.min(50,sub):0;return {subtotal:sub,kitSavings:0,shipping:ship,prepaidDiscount:pre,total:Math.max(0,sub+ship-pre),estimate:true}}
+function sumRows(q){return `<div><span>Subtotal</span><span>${INR(q.subtotal+(q.kitSavings||0)*0)}</span></div>${q.kitSavings?`<div class="save"><span>Wall kit savings</span><span>−${INR(q.kitSavings)}</span></div>`:''}<div><span>Shipping</span><span>${q.shipping?INR(q.shipping):'Free'}</span></div>${q.prepaidDiscount?`<div class="save"><span>Pay online</span><span>−${INR(q.prepaidDiscount)}</span></div>`:''}<div class="tot"><span>Total${q.estimate?' (estimate)':''}</span><b>${INR(q.total)}</b></div>`}
+async function refreshQuote(){if(!$('#coRows'))return;let q;try{q=await api('quote',{cart:cartPayload(),method:coMethod})}catch(e){q=localQuote();if(!e.offline){$('#coErr').textContent=e.message}}
+ $('#coRows').innerHTML=sumRows(q);$('#coPay').innerHTML=(coMethod==='cod'?`Place order · ${INR(q.total)}`:`Pay ${INR(q.total)}`)+' <span>→</span>'}
+function addrSaved(){try{return JSON.parse(store.get('hc-addr')||'{}')}catch(e){return {}}}
+async function renderCheckout(){
+ if(!BAG.length){coV.innerHTML=`<div class="sec"><div class="co-empty"><p class="kicker mono">Checkout</p><h1 class="head" style="margin:0;font-size:clamp(40px,7vw,90px)">Your bag is empty</h1><a class="add" style="width:auto;padding:14px 18px;gap:20px" href="#shop">Browse the shop <span>→</span></a></div></div>`;return}
+ const a=addrSaved();a.zip=a.zip||store.get('hc-pin')||'';
+ coV.innerHTML=`<div class="sec"><nav class="crumb mono" aria-label="Breadcrumb"><a href="#shop">Shop</a><span>/</span><span>Checkout</span></nav>
+ <div class="co-grid"><form class="co-form" id="coForm" novalidate>
+  <h1 class="head">Checkout</h1><p class="co-mode mono" id="coMode" hidden></p>
+  <fieldset><legend class="mono"><b>01</b> · Contact</legend>
+   <div class="fld"><label for="coPhone">Mobile</label><input id="coPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number" value="${esc(a.phone)}" required><span class="hint">For delivery updates and the courier</span></div>
+   <div class="fld"><label for="coEmail">Email</label><input id="coEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(a.email)}" required><span class="hint">Order confirmation goes here</span></div>
+  </fieldset>
+  <fieldset><legend class="mono"><b>02</b> · Ship to</legend>
+   <div class="fld"><label for="coFirst">First name</label><input id="coFirst" name="first_name" autocomplete="given-name" value="${esc(a.first_name)}" required></div>
+   <div class="fld"><label for="coLast">Last name</label><input id="coLast" name="last_name" autocomplete="family-name" value="${esc(a.last_name)}"></div>
+   <div class="fld full"><label for="coA1">Address</label><input id="coA1" name="address1" autocomplete="address-line1" placeholder="House no., building, street" value="${esc(a.address1)}" required></div>
+   <div class="fld full"><label for="coA2">Area, landmark (optional)</label><input id="coA2" name="address2" autocomplete="address-line2" value="${esc(a.address2)}"></div>
+   <div class="fld"><label for="coZip">Pincode</label><input id="coZip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="6" value="${esc(a.zip)}" required><span class="hint" id="coZipHint"></span></div>
+   <div class="fld"><label for="coCity">City</label><input id="coCity" name="city" autocomplete="address-level2" value="${esc(a.city)}" required></div>
+   <div class="fld full"><label for="coState">State</label><select id="coState" name="province" autocomplete="address-level1" required><option value="">Select state</option></select></div>
+  </fieldset>
+  <fieldset><legend class="mono"><b>03</b> · Payment</legend><div class="pay-opts" role="radiogroup">
+   <label class="pay-opt" id="poPre"><input type="radio" name="pm" value="prepaid" ${coMethod==='prepaid'?'checked':''}><div><b>Pay online</b><span>UPI, GPay, PhonePe, cards, netbanking · via Razorpay</span></div><em>Save ₹50</em></label>
+   <label class="pay-opt" id="poCod"><input type="radio" name="pm" value="cod" ${coMethod==='cod'?'checked':''}><div><b>Cash on delivery</b><span>Pay the courier in cash or UPI at your door</span></div></label>
+  </div></fieldset>
+  <p class="co-err mono" id="coErr" role="alert"></p>
+  <button class="add co-btn" id="coPay" type="submit">Pay <span>→</span></button>
+  <p class="co-fine">Every piece is printed to order by our partner and ships in 3–7 working days, tracked. Prices include GST.</p>
+ </form>
+ <aside class="co-sum" aria-label="Order summary"><h2 class="head">Your bag · ${bagN}</h2><ul class="co-lines">${BAG.map(b=>`<li><div class="th">${lineThumb(b)}</div><div><b>${esc(b.name)}</b><span>${esc(b.variant||'')} · Qty ${b.qty}</span></div><span class="mono">${INR(b.price*b.qty)}</span></li>`).join('')}</ul><div class="co-rows" id="coRows">${sumRows(localQuote())}</div></aside></div></div>`;
+ const f=$('#coForm');
+ $$('input[name=pm]').forEach(r=>r.onchange=()=>{coMethod=r.value;refreshQuote()});
+ $('#coPhone').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10)};
+ const zip=$('#coZip');zip.oninput=()=>{zip.value=zip.value.replace(/\D/g,'').slice(0,6);if(zip.value.length===6)pinLookup(zip.value)};
+ f.onsubmit=e=>{e.preventDefault();placeOrder()};
+ // server status + states
+ let st=null;try{st=await api('status')}catch(e){}
+ coStatus=st;const sel=$('#coState');const states=(st&&st.states)||['Andhra Pradesh','Assam','Bihar','Delhi','Goa','Gujarat','Haryana','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Odisha','Punjab','Rajasthan','Tamil Nadu','Telangana','Uttar Pradesh','West Bengal'];
+ sel.insertAdjacentHTML('beforeend',states.map(s=>`<option${s===a.province?' selected':''}>${esc(s)}</option>`).join(''));
+ const m=$('#coMode');m.hidden=false;
+ if(!st){m.classList.add('off');m.textContent='Checkout server is not running. Start it with npm run dev';$('#coPay').disabled=true}
+ else{const test=st.qikink.mode!=='live'||st.razorpay.mode!=='live';const qk=!st.qikink.configured?'Qikink keys missing':st.qikink.connected?`Qikink ${st.qikink.mode} connected`:`Qikink ${st.qikink.mode}: keys rejected`;if(st.qikink.configured&&!st.qikink.connected){m.classList.add('off')}m.textContent=test?`Test mode · ${qk} · Razorpay ${st.razorpay.configured?st.razorpay.mode:'not set up'}`:'';m.hidden=!test&&st.qikink.connected;
+  if(!st.razorpay.configured){$('#poPre').classList.add('disabled');if(coMethod==='prepaid'){coMethod='cod';$('#poCod input').checked=true}}
+  if(!st.cod){$('#poCod').classList.add('disabled');if(coMethod==='cod'){coMethod='prepaid';$('#poPre input').checked=true}}}
+ if(zip.value.length===6&&!$('#coCity').value)pinLookup(zip.value);
+ refreshQuote()}
+// India Post lookup fills city and state. Optional: ignored if it fails.
+async function pinLookup(pin){const h=$('#coZipHint');h.textContent='Looking up…';try{const r=await fetch('https://api.postalpincode.in/pincode/'+pin);const j=await r.json();const po=j&&j[0]&&j[0].PostOffice&&j[0].PostOffice[0];
+ if(!po){h.textContent='Pincode not found. Check it.';return}const city=$('#coCity');if(!city.value)city.value=po.District;const sel=$('#coState');const opt=[...sel.options].find(o=>o.value.toLowerCase()===String(po.State).toLowerCase());if(opt)sel.value=opt.value;h.textContent=`${po.District}, ${po.State}`}catch(e){h.textContent=''}}
+function formAddress(){const g=id=>($('#'+id)||{}).value||'';return {phone:g('coPhone'),email:g('coEmail'),first_name:g('coFirst'),last_name:g('coLast'),address1:g('coA1'),address2:g('coA2'),zip:g('coZip'),city:g('coCity'),province:g('coState')}}
+function markBad(){const a=formAddress();const rules={coPhone:/^[6-9]\d{9}$/.test(a.phone),coEmail:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email),coFirst:!!a.first_name.trim(),coA1:a.address1.trim().length>=5,coZip:/^[1-9]\d{5}$/.test(a.zip),coCity:!!a.city.trim(),coState:!!a.province};
+ let first=null;for(const[id,ok]of Object.entries(rules)){$('#'+id).closest('.fld').classList.toggle('bad',!ok);if(!ok&&!first)first=id}return first}
+function loadRazorpay(){return new Promise((res,rej)=>{if(window.Razorpay)return res();const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load Razorpay. Check your connection.'));document.head.appendChild(s)})}
+function busy(on,label){coBusy=on;const b=$('#coPay');if(!b)return;b.disabled=on;if(label)b.innerHTML=label}
+async function placeOrder(){if(coBusy)return;const err=$('#coErr');err.textContent='';const bad=markBad();if(bad){err.textContent='Please fill the highlighted fields.';$('#'+bad).focus();return}
+ const address=formAddress();store.set('hc-addr',JSON.stringify(address));busy(true,'Placing order…');
+ try{const r=await api('checkout',{cart:cartPayload(),address,method:coMethod});
+  if(r.status==='placed')return done(r);
+  await loadRazorpay();busy(true,'Waiting for payment…');
+  const rz=new Razorpay({key:r.razorpay.key,amount:r.razorpay.amount,currency:r.razorpay.currency,order_id:r.razorpay.order_id,name:'HypeCartel',description:`Order ${r.order_number}`,prefill:r.prefill,notes:{order_number:r.order_number},theme:{color:'#FFD100'},
+   handler:async resp=>{busy(true,'Confirming payment…');try{const c=await api('confirm',{token:r.token,...resp});done(c)}catch(e){err.textContent=e.message;busy(false);refreshQuote()}},
+   modal:{ondismiss:()=>{if(coBusy){err.textContent='Payment cancelled. Your bag is still here.';busy(false);refreshQuote()}}}});
+  rz.on('payment.failed',resp=>{err.textContent=(resp.error&&resp.error.description)||'Payment failed. Try another method.'});
+  rz.open()}
+ catch(e){err.textContent=e.message;if(e.data&&e.data.fields)markBad();busy(false);refreshQuote()}}
+function done(r){const lines=BAG.map(b=>({name:b.name,variant:b.variant,qty:b.qty,price:b.price,id:b.id}));let list=[];try{list=JSON.parse(store.get('hc-orders')||'[]')}catch(e){}
+ list.unshift({ref:r.order_number,total:r.total,method:r.method,date:new Date().toISOString(),lines});store.set('hc-orders',JSON.stringify(list.slice(0,20)));
+ BAG.length=0;syncBag();busy(false);location.hash='#order-'+r.order_number}
+async function renderOrder(ref){let saved=null;try{saved=(JSON.parse(store.get('hc-orders')||'[]')).find(o=>o.ref===ref)}catch(e){}
+ const STEPS=[['placed','Order placed'],['printing','Printing'],['shipped','Shipped'],['delivered','Delivered']];
+ ordV.innerHTML=`<div class="sec"><div class="ord"><p class="kicker mono"><i class="onair"></i>Transmission received</p><h1 class="head">Order placed</h1>
+  <p class="ref mono">Order <b>${esc(ref)}</b>${saved?` · ${INR(saved.total)} · ${saved.method==='cod'?'Cash on delivery':'Paid online'}`:''}</p>
+  <ol class="steps" id="ordSteps">${STEPS.map(([k,l],i)=>`<li class="${i===0?'now':''}" data-k="${k}"><i></i><span class="mono">${l}</span></li>`).join('')}</ol>
+  <div class="ord-box" id="ordTrack"><div class="row"><span class="mono">Status</span><b id="ordStatus">Checking…</b></div></div>
+  ${saved?`<div class="ord-box">${saved.lines.map(l=>`<div class="row"><span>${esc(l.name)} · ${esc(l.variant||'')} × ${l.qty}</span><b>${INR(l.price*l.qty)}</b></div>`).join('')}</div>`:''}
+  <p style="color:var(--muted);margin:0">Your pieces are printed to order and usually ship in 3–7 working days. Keep this page: it updates as your order moves.</p>
+  <div class="ord-acts"><button class="chip-btn" id="ordRefresh">Refresh status</button><a class="add" style="width:auto;padding:13px 18px;gap:20px" href="#shop">Keep shopping <span>→</span></a></div></div></div>`;
+ const load=async()=>{const box=$('#ordStatus');box.textContent='Checking…';try{const t=await api('track?ref='+encodeURIComponent(ref));
+  if(!t.found){box.textContent=t.message;return}
+  box.textContent=t.status;const idx=STEPS.findIndex(s=>s[0]===t.stage);$$('#ordSteps li').forEach((li,i)=>{li.className=idx<0?'':i<idx?'done':i===idx?'now':''});
+  const tb=$('#ordTrack');tb.querySelectorAll('.extra').forEach(n=>n.remove());
+  if(t.courier||t.awb)tb.insertAdjacentHTML('beforeend',`<div class="row extra"><span class="mono">Courier</span><b>${esc(t.courier||'')} ${t.awb?'· AWB '+esc(t.awb):''}</b></div>`);
+  if(t.tracking_link)tb.insertAdjacentHTML('beforeend',`<div class="row extra"><span class="mono">Live tracking</span><a class="link" href="${esc(t.tracking_link)}" target="_blank" rel="noopener">Track with courier ↗</a></div>`)}
+  catch(e){box.textContent=e.offline?'Tracking needs the checkout server (npm run dev).':e.message}};
+ $('#ordRefresh').onclick=load;load()}
+
 /* router */
 function enter(v){v.classList.remove('enter');void v.offsetWidth;if(!reduce)v.classList.add('enter')}
 function navState(h){const k=h.startsWith('shop')||h.startsWith('p-')||h.startsWith('fit')||h==='archive'?'shop':h==='wall'?'wall':'home';$$('.bnav [data-nav]').forEach(a=>a.toggleAttribute('aria-current',false));const a=$(`.bnav [data-nav="${k}"]`);if(a)a.setAttribute('aria-current','page')}
 function route(){const h=decodeURIComponent(location.hash.slice(1));navState(h);if(!h.startsWith('p-'))sbuy(null);
  if(h==='archive'){openArc();return}if(arcOn)closeArc();lastHash=h;
  if(h==='fit'||h.startsWith('fit-')){renderFit(h.split('-')[1]);show(fitV);hcTop();enter(fitV);closeBag();return}
+ if(h==='checkout'){renderCheckout();show(coV);hcTop();enter(coV);closeBag();return}
+ if(h.startsWith('order-')){renderOrder(h.slice(6));show(ordV);hcTop();enter(ordV);closeBag();return}
  if(h==='shop'||h.startsWith('shop-')){const c=h.split('-')[1];shopCh=CH[c]?c:'all';shopType='all';renderShop();show(shopV);hcTop();[...shopV.querySelectorAll('.shop-h,.stabs,.shop-tools')].forEach((el,i)=>el.style.setProperty('--i',i));[...shopV.querySelectorAll('.pwrap')].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,12)));enter(shopV)}
  else if(h.startsWith('p-')){renderProduct(h.slice(2));if(window.__hcMorph){const g=$('#galMain');if(g)g.style.opacity='0'}show(prodV);hcTop();enter(prodV)}
  else{const was=home.hidden;show(home);const t=h&&document.getElementById(h);if(t&&home.contains(t))setTimeout(()=>hcScrollTo(t,was),was?30:0);else if(was)hcTop()}
@@ -851,7 +951,7 @@ const drawer=$('#bagD'),scrim=$('#bagScrim');
 function thumb(it){const p=PI[it.id];if(p)return p.img?`<img src="${p.img}" alt="">`:`<div class="flat ${p.cat}">${p.art()}</div>`;return '<div class="flat wallk mono">WALL<br>KIT</div>'}
 window.renderBag=()=>{const L=$('#bagList');const sub=BAG.reduce((a,b)=>a+b.price*b.qty,0);
  L.innerHTML=BAG.length?BAG.map((it,i)=>`<li class="bitem"><div class="bth">${thumb(it)}</div><div class="bin"><b>${it.name}</b><span class="mono">${it.variant||''}</span><div class="qty mono sm"><button data-i="${i}" data-d="-1" aria-label="Fewer">−</button><span>${it.qty}</span><button data-i="${i}" data-d="1" aria-label="More">+</button></div></div><div class="bpr"><span class="mono">${INR(it.price*it.qty)}</span><button class="link mono" data-rm="${i}">Remove</button></div></li>`).join(''):'<li class="bempty"><span class="head">Your bag is empty</span><a href="#shop" class="mono link">Browse the shop →</a></li>';
- $('#bagSub').textContent=INR(sub);{const left=999-sub;$('#shipMsg').innerHTML=!BAG.length?'Free shipping on orders over ₹999':left>0?`Add <b>${INR(left)}</b> more for free shipping`:'Free shipping unlocked';$('#shipFill').style.width=Math.min(100,sub/999*100)+'%'}$$('.bnav .bc b').forEach(x=>{x.textContent=bagN;x.dataset.n=bagN});$('#bagCountD').textContent=bagN;$('#bagCheckout').disabled=!BAG.length;
+ store.set('hc-bag',JSON.stringify(BAG));$('#bagSub').textContent=INR(sub);{const left=999-sub;$('#shipMsg').innerHTML=!BAG.length?'Free shipping on orders over ₹999':left>0?`Add <b>${INR(left)}</b> more for free shipping`:'Free shipping unlocked';$('#shipFill').style.width=Math.min(100,sub/999*100)+'%'}$$('.bnav .bc b').forEach(x=>{x.textContent=bagN;x.dataset.n=bagN});$('#bagCountD').textContent=bagN;$('#bagCheckout').disabled=!BAG.length;
  $$('#bagList [data-d]').forEach(b=>b.onclick=()=>{const it=BAG[+b.dataset.i];it.qty+=+b.dataset.d;if(it.qty<1)BAG.splice(+b.dataset.i,1);syncBag()});
  $$('#bagList [data-rm]').forEach(b=>b.onclick=()=>{BAG.splice(+b.dataset.rm,1);syncBag()})};
 function syncBag(){bagN=BAG.reduce((a,b)=>a+b.qty,0);$('#bagN').textContent=bagN;renderBag()}
@@ -860,7 +960,8 @@ function closeBag(){if(drawer.hidden)return;if(window.HCL)HCL.start();drawer.cla
 $('#bag').addEventListener('click',e=>{e.preventDefault();openBag()});$('#bnBag').addEventListener('click',openBag);
 $('#bagClose').onclick=closeBag;scrim.onclick=closeBag;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBag()});
-$('#bagCheckout').onclick=()=>{$('#bagNote').textContent='Checkout opens at launch. Your bag is saved on this page for now.'};
+$('#bagCheckout').onclick=()=>{closeBag();location.hash='#checkout'};
+try{JSON.parse(store.get('hc-bag')||'[]').forEach(b=>{if(b&&b.name&&b.qty>0)BAG.push(b)});bagN=BAG.reduce((a,b)=>a+b.qty,0);$('#bagN').textContent=bagN}catch(e){}
 renderBag();
 /* first load */
 route();
