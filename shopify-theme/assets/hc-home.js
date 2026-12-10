@@ -102,11 +102,12 @@ function drawS(now){sx.clearRect(0,0,innerWidth,innerHeight);sparks=sparks.filte
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-add],.card'))spark(e.clientX,e.clientY)});
 
 /* target cursor */
-if(fine){
-  document.body.classList.add('has-cursor');
+/* custom cursor: off inside the Shopify theme editor; the native cursor is hidden only once ours is drawing */
+if(fine&&$('#cur')&&!(window.Shopify&&Shopify.designMode)){
+ let curOn=false;const curShow=()=>{if(!curOn){curOn=true;document.body.classList.add('has-cursor')}};const curFail=()=>{curOn=true;document.body.classList.remove('has-cursor')};
   const curEl=$('#cur'),rot=$('#rot'),read=$('#read');
   let mx=innerWidth/2,my=innerHeight/2,x=mx,y=my,ang=0,lockEl=null,w=26,h=26,tw=26,th=26;
-  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;
+  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;curShow();
     const t=e.target.closest('[data-target]');const c=e.target.closest('[data-circle]');
     curEl.classList.toggle('circle',!!c&&!t);
     if(t!==lockEl){lockEl=t;curEl.classList.toggle('lock',!!t);
@@ -116,7 +117,7 @@ if(fine){
   });
   document.addEventListener('pointerleave',()=>curEl.style.opacity=0);
   document.addEventListener('pointerenter',()=>curEl.style.opacity=1);
-  (function loop(){
+  (function loop(){try{
     let cx=mx,cy=my;
     if(lockEl&&!(lockEl.classList.contains('hot')&&cur!==0)){const r=lockEl.getBoundingClientRect();
       const box=lockEl.classList.contains('hot')?lockEl:lockEl;
@@ -133,7 +134,7 @@ if(fine){
     curEl.querySelector('.blob').style.translate=`${mx-x}px ${my-y}px`;
     read.style.translate=`${w/2-14}px ${-h/2-30}px`;
     requestAnimationFrame(loop);
-  })();
+  }catch(err){curFail();console.warn('HC cursor off:',err)}})();
 }
 
 /* menu */
