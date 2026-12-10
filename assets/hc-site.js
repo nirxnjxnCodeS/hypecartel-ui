@@ -31,19 +31,20 @@ if(fine&&!reduce){const MAG='.cta,.add,#menuBtn,.qadd,.try';let cur=null;
   m.style.transform=`translate(${dx*Math.min(14,r.width*.12)}px,${dy*10}px)`;const sp=m.querySelector(':scope>span');if(sp){sp.classList.add('mag');sp.style.transform=`translate(${dx*8}px,${dy*5}px)`}},{passive:true});}
 
 /* target cursor */
-if(fine&&$('#cur')){
- document.body.classList.add('has-cursor');
+/* custom cursor: off inside the Shopify theme editor; the native cursor is hidden only once ours is drawing */
+if(fine&&$('#cur')&&!(window.Shopify&&Shopify.designMode)){
+ let curOn=false;const curShow=()=>{if(!curOn){curOn=true;document.body.classList.add('has-cursor')}};const curFail=()=>{curOn=true;document.body.classList.remove('has-cursor')};
  const curEl=$('#cur'),rot=$('#rot'),read=$('#read');
  let mx=innerWidth/2,my=innerHeight/2,x=mx,y=my,ang=0,lockEl=null,w=26,h=26,tw=26,th=26;
- addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;const t=e.target.closest('[data-target]');const c=e.target.closest('[data-circle]');curEl.classList.toggle('circle',!!c&&!t);if(t!==lockEl){lockEl=t;curEl.classList.toggle('lock',!!t);read.textContent=t?'Locked':''}});
+ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;curShow();const t=e.target.closest('[data-target]');const c=e.target.closest('[data-circle]');curEl.classList.toggle('circle',!!c&&!t);if(t!==lockEl){lockEl=t;curEl.classList.toggle('lock',!!t);read.textContent=t?'Locked':''}});
  document.addEventListener('pointerleave',()=>curEl.style.opacity=0);document.addEventListener('pointerenter',()=>curEl.style.opacity=1);
- (function loop(){let cx=mx,cy=my;
+ (function loop(){try{let cx=mx,cy=my;
   if(lockEl){const r=lockEl.getBoundingClientRect();cx=r.left+r.width/2+(mx-r.left-r.width/2)*.08;cy=r.top+r.height/2+(my-r.top-r.height/2)*.08;tw=r.width+10;th=r.height+10;ang+=((Math.round(ang/90)*90)-ang)*.2}
   else{tw=th=26;if(!reduce)ang=(ang+1.6)%360}
   x+=(cx-x)*.22;y+=(cy-y)*.22;w+=(tw-w)*.2;h+=(th-h)*.2;
   curEl.style.transform=`translate(${x}px,${y}px)`;rot.style.transform=`rotate(${ang}deg)`;rot.style.setProperty('--cw',w+'px');rot.style.setProperty('--ch',h+'px');
   curEl.querySelector('.dot').style.transform=`translate(${mx-x}px,${my-y}px)`;curEl.querySelector('.blob').style.translate=`${mx-x}px ${my-y}px`;read.style.translate=`${w/2-14}px ${-h/2-30}px`;
-  requestAnimationFrame(loop)})()}
+  requestAnimationFrame(loop)}catch(err){curFail();console.warn('HC cursor off:',err)}})()}
 
 /* menu */
 const menu=$('#menu'),mb=$('#menuBtn'),prev=$('#menuPrev');
