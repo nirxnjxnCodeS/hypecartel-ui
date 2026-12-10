@@ -1,0 +1,9 @@
+{
+  "general": {
+    "404": "Page not found"
+  },
+  "cart": {
+    "title": "Bag",
+    "empty": "Your bag is empty"
+  }
+}

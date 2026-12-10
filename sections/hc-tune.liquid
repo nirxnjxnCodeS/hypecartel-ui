@@ -1,0 +1,20 @@
+<section class="sec tune" id="tune" aria-labelledby="tuneH">
+  <div><p class="kicker mono"><i class="onair"></i>{{ section.settings.kicker }}</p><h2 class="head" id="tuneH">Tune in</h2><p>{{ section.settings.text }}</p></div>
+  <div>
+    <div class="freq mono"><span>88</span><span>FM 103.4 · HYPE</span><span>108</span></div>
+    <div class="dial" aria-hidden="true"><i id="dialNeedle"></i></div>
+    {%- form 'customer', id: 'tuneForm' -%}
+      <input type="hidden" name="contact[tags]" value="newsletter,tune-in">
+      <label for="tuneEmail" class="mono" style="position:absolute;left:-9999px">Email</label>
+      <input id="tuneEmail" type="email" name="contact[email]" placeholder="Your email" autocomplete="email" required>
+      <button type="submit">Tune in →</button>
+      <p class="msg mono" id="tuneMsg" role="status">{% if form.posted_successfully? %}You're tuned in. TX-002 hits your inbox first.{% elsif form.errors %}{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}{% endif %}</p>
+    {%- endform -%}
+  </div>
+</section>
+{% schema %}
+{"name":"HC · Tune in","settings":[
+ {"type":"text","id":"kicker","label":"Kicker","default":"Next: TX-002"},
+ {"type":"text","id":"text","label":"Text","default":"Early access to every transmission: new drops, wall pieces and restocks. No spam."}
+],"presets":[{"name":"HC · Tune in"}]}
+{% endschema %}

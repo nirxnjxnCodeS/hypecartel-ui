@@ -1,0 +1,18 @@
+<script type="application/json" id="hc-archive-json">
+[
+{%- for p in collections.all.products limit: 60 -%}{%- if p.featured_image -%}{"url": {{ p.url | json }}, "img": {{ p.featured_image | image_url: width: 700 | json }}, "title": {{ p.title | json }}, "price": {{ p.price | money_without_trailing_zeros | json }}, "lookbook": false},{%- endif -%}{%- endfor -%}
+{%- for b in section.blocks -%}{%- if b.settings.image -%}{"img": {{ b.settings.image | image_url: width: 1200 | json }}, "title": {{ b.settings.caption | json }}, "lookbook": true},{%- endif -%}{%- endfor -%}
+{"img": {{ 'lookbook-hero.jpg' | asset_url | json }}, "title": "Lookbook", "lookbook": true},
+{"img": {{ 'lookbook-interior.jpg' | asset_url | json }}, "title": "Lookbook", "lookbook": true},
+{"img": {{ 'lookbook-store.jpg' | asset_url | json }}, "title": "Lookbook", "lookbook": true}
+]
+</script>
+<div class="arc in" role="dialog" aria-label="Archive">
+  <div class="arc-bar mono"><span><i class="onair"></i><b>Archive</b> · {{ section.settings.caption }}</span><a class="chip-btn" id="arcClose" href="{{ routes.all_products_collection_url }}">Close ×</a></div>
+  <div class="arc-stage" id="arcStage" data-lenis-prevent></div>
+  <p class="arc-hint mono" id="arcHint">Drag, scroll or swipe · tap a piece to open it</p>
+</div>
+{% schema %}
+{"name":"HC · Archive canvas","settings":[{"type":"text","id":"caption","label":"Caption","default":"every piece and frame from TX-001"}],
+ "blocks":[{"type":"image","name":"Lookbook image","settings":[{"type":"image_picker","id":"image","label":"Image"},{"type":"text","id":"caption","label":"Caption"}]}]}
+{% endschema %}

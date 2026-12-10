@@ -1,0 +1,20 @@
+
+<section class="sec" id="channels" aria-labelledby="chH">
+  <div class="sec-h"><div><p class="kicker mono"><i class="onair"></i>Signal live · 4 channels</p><h2 class="head" id="chH">Channels</h2></div><p>More than clothes. Everything we put out runs on one of four channels.</p></div>
+  <div class="chan-grid">
+    <a class="chan" href="{% if section.settings.wear %}{{ section.settings.wear.url }}{% else %}{{ routes.collections_url }}/wear{% endif %}"><div class="top mono"><span>CH.01</span><span>Apparel</span></div><h3 class="head">Wear</h3><p>Hoodies, tees, cargos and caps.</p><div class="eq" aria-hidden="true"><b style="--k:0"></b><b style="--k:1"></b><b style="--k:2"></b><b style="--k:3"></b><b style="--k:4"></b><b style="--k:5"></b><b style="--k:6"></b><b style="--k:7"></b><b style="--k:8"></b><b style="--k:9"></b></div><span class="status mono"><i></i>Live · TX-001</span><span class="go-arrow" aria-hidden="true">↗</span></a>
+    <a class="chan" href="{% if section.settings.wall %}{{ section.settings.wall.url }}{% else %}{{ routes.collections_url }}/wall{% endif %}"><div class="top mono"><span>CH.02</span><span>Wall</span></div><h3 class="head">Wall</h3><p>Posters and flags for your room.</p><div class="eq" aria-hidden="true"><b style="--k:3"></b><b style="--k:1"></b><b style="--k:5"></b><b style="--k:0"></b><b style="--k:7"></b><b style="--k:2"></b><b style="--k:8"></b><b style="--k:4"></b><b style="--k:9"></b><b style="--k:6"></b></div><span class="status mono"><i></i>Live · Shop or build a wall</span><span class="go-arrow" aria-hidden="true">↗</span></a>
+    <a class="chan" href="{% if section.settings.wax %}{{ section.settings.wax.url }}{% else %}{{ routes.collections_url }}/wax{% endif %}"><div class="top mono"><span>CH.03</span><span>Wax</span></div><h3 class="head">Wax</h3><p>Vinyl decor and CDs.</p><div class="eq" aria-hidden="true"><b style="--k:6"></b><b style="--k:2"></b><b style="--k:9"></b><b style="--k:4"></b><b style="--k:1"></b><b style="--k:8"></b><b style="--k:0"></b><b style="--k:5"></b><b style="--k:3"></b><b style="--k:7"></b></div><span class="status mono"><i></i>Live · Shop or build a wall</span><span class="go-arrow" aria-hidden="true">↗</span></a>
+    <a class="chan" href="{% if section.settings.objects %}{{ section.settings.objects.url }}{% else %}{{ routes.collections_url }}/objects{% endif %}"><div class="top mono"><span>CH.04</span><span>Objects</span></div><h3 class="head">Objects</h3><p>Mirrors, signs and odd things.</p><div class="eq" aria-hidden="true"><b style="--k:2"></b><b style="--k:7"></b><b style="--k:4"></b><b style="--k:9"></b><b style="--k:0"></b><b style="--k:6"></b><b style="--k:3"></b><b style="--k:8"></b><b style="--k:1"></b><b style="--k:5"></b></div><span class="status mono"><i></i>Live · Signs · Mirrors incoming</span><span class="go-arrow" aria-hidden="true">↗</span></a>
+  </div>
+</section>
+
+
+{% schema %}
+{"name":"HC · Channels","settings":[
+ {"type":"collection","id":"wear","label":"CH.01 Wear collection"},
+ {"type":"collection","id":"wall","label":"CH.02 Wall collection"},
+ {"type":"collection","id":"wax","label":"CH.03 Wax collection"},
+ {"type":"collection","id":"objects","label":"CH.04 Objects collection"}
+],"presets":[{"name":"HC · Channels"}]}
+{% endschema %}

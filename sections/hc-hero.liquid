@@ -1,0 +1,58 @@
+
+<section class="hero" id="hero" aria-label="HypeCartel drop 001">
+  <h1 class="word display" aria-label="HypeCartel">
+    <span class="ln"><span class="hype"><span class="ch" style="--i:0">H</span><span class="ch" style="--i:1">y</span><span class="ch" style="--i:2">p</span><span class="ch" style="--i:3">e</span><i class="star" id="star">✦</i></span></span>
+    <span class="ln"><span class="cartel"><span class="ch" style="--i:3">C</span><span class="ch" style="--i:4">a</span><span class="ch" style="--i:5">r</span><span class="ch" style="--i:6">t</span><span class="ch" style="--i:7">e</span><span class="ch" style="--i:8">l</span><i class="tm">™</i></span></span>
+  </h1>
+
+  <div class="stage rise" style="--rise:180px;--rd:.18s">
+    <div class="stage-meta mono"><span><i class="onair"></i>On air · Fig.<b id="figN">01</b> — <b id="figT">Drop 001 · SS27</b></span><span id="lockState">3 targets · hover to lock</span></div>
+    <div class="frame s0" id="frame">
+      <div class="slide on" style="background-image:url({{ 'lookbook-hero.jpg' | asset_url }})"></div>
+      <div class="slide" style="background-image:url({{ 'lookbook-interior.jpg' | asset_url }})"></div>
+      <div class="slide" style="background-image:url({{ 'lookbook-store.jpg' | asset_url }})"></div>
+
+{%- assign hp = section.settings.hotspot_1 -%}
+      <div class="hot flip" data-target style="--l:7%;--t:50%;--w:20%;--h:48%" data-name="{% if hp %}{{ hp.title | escape }}{% else %}DEFhotspot_1{% endif %}" data-sku="{% if hp %}{{ hp.selected_or_first_available_variant.sku | default: 'HC-01' }}{% else %}HC-H02{% endif %}">
+        <span class="pin"><i></i></span>
+        <div class="tag"><div class="k mono"><span>Locked</span><span>{% if hp %}{{ hp.selected_or_first_available_variant.sku | default: 'HC-01' }}{% else %}HC-H02{% endif %}</span></div><h4>{% if hp %}{{ hp.title }}{% else %}DEFhotspot_1{% endif %}</h4><div class="p">{% if hp %}{{ hp.price | money_without_trailing_zeros }}{% else %}₹2,799{% endif %}</div><div class="barcode"></div>{% if hp %}<a class="add" href="{{ hp.url }}" data-add="{{ hp.title | escape }}"{% if hp.has_only_default_variant %} data-variant="{{ hp.selected_or_first_available_variant.id }}"{% endif %}>{% if hp.has_only_default_variant %}Add to bag <span>+</span>{% else %}Pick a size <span>→</span>{% endif %}</a>{% else %}<button class="add" data-add="DEFhotspot_1">Add to bag <span>+</span></button>{% endif %}</div>
+      </div>
+{%- assign hp = section.settings.hotspot_2 -%}
+      <div class="hot " data-target style="--l:47%;--t:30%;--w:25%;--h:68%" data-name="{% if hp %}{{ hp.title | escape }}{% else %}DEFhotspot_2{% endif %}" data-sku="{% if hp %}{{ hp.selected_or_first_available_variant.sku | default: 'HC-02' }}{% else %}HC-H01{% endif %}">
+        <span class="pin"><i></i></span>
+        <div class="tag"><div class="k mono"><span>Locked</span><span>{% if hp %}{{ hp.selected_or_first_available_variant.sku | default: 'HC-02' }}{% else %}HC-H01{% endif %}</span></div><h4>{% if hp %}{{ hp.title }}{% else %}DEFhotspot_2{% endif %}</h4><div class="p">{% if hp %}{{ hp.price | money_without_trailing_zeros }}{% else %}₹2,999{% endif %}</div><div class="barcode"></div>{% if hp %}<a class="add" href="{{ hp.url }}" data-add="{{ hp.title | escape }}"{% if hp.has_only_default_variant %} data-variant="{{ hp.selected_or_first_available_variant.id }}"{% endif %}>{% if hp.has_only_default_variant %}Add to bag <span>+</span>{% else %}Pick a size <span>→</span>{% endif %}</a>{% else %}<button class="add" data-add="DEFhotspot_2">Add to bag <span>+</span></button>{% endif %}</div>
+      </div>
+{%- assign hp = section.settings.hotspot_3 -%}
+      <div class="hot flip" data-target style="--l:74%;--t:42%;--w:25%;--h:56%" data-name="{% if hp %}{{ hp.title | escape }}{% else %}DEFhotspot_3{% endif %}" data-sku="{% if hp %}{{ hp.selected_or_first_available_variant.sku | default: 'HC-03' }}{% else %}HC-T01{% endif %}">
+        <span class="pin"><i></i></span>
+        <div class="tag"><div class="k mono"><span>Locked</span><span>{% if hp %}{{ hp.selected_or_first_available_variant.sku | default: 'HC-03' }}{% else %}HC-T01{% endif %}</span></div><h4>{% if hp %}{{ hp.title }}{% else %}DEFhotspot_3{% endif %}</h4><div class="p">{% if hp %}{{ hp.price | money_without_trailing_zeros }}{% else %}₹1,299{% endif %}</div><div class="barcode"></div>{% if hp %}<a class="add" href="{{ hp.url }}" data-add="{{ hp.title | escape }}"{% if hp.has_only_default_variant %} data-variant="{{ hp.selected_or_first_available_variant.id }}"{% endif %}>{% if hp.has_only_default_variant %}Add to bag <span>+</span>{% else %}Pick a size <span>→</span>{% endif %}</a>{% else %}<button class="add" data-add="DEFhotspot_3">Add to bag <span>+</span></button>{% endif %}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-bot rise" style="--rise:260px;--rd:.3s">
+    <div>
+      <p class="tagline head" style="margin:0"><span class="dim">Shop the drop.</span><br>Own the <em>culture.</em></p>
+      <a href="{% if section.settings.cta_collection %}{{ section.settings.cta_collection.url }}{% else %}#drop{% endif %}" class="cta" data-target>{{ section.settings.cta_label }} <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="idx" id="idx" role="tablist" aria-label="Hero views">
+      <button role="tab" aria-current="true" data-i="0"><span class="mono">Drop</span><span class="n">01</span><span class="bar"></span></button>
+      <button role="tab" aria-current="false" data-i="1"><span class="mono">Lookbook</span><span class="n">02</span><span class="bar"></span></button>
+      <button role="tab" aria-current="false" data-i="2"><span class="mono">Store</span><span class="n">03</span><span class="bar"></span></button>
+    </div>
+    <div class="scroll mono"><span>Scroll</span><span class="arrow"></span><span>Est. 2024</span></div>
+  </div>
+</section>
+
+
+
+{% schema %}
+{"name":"HC · Hero","settings":[
+ {"type":"header","content":"Shoppable hotspots on the lookbook photo"},
+ {"type":"product","id":"hotspot_1","label":"Hotspot 1 (left figure)"},
+ {"type":"product","id":"hotspot_2","label":"Hotspot 2 (centre hoodie)"},
+ {"type":"product","id":"hotspot_3","label":"Hotspot 3 (right tee)"},
+ {"type":"text","id":"cta_label","label":"Button label","default":"Shop Drop 001"},
+ {"type":"collection","id":"cta_collection","label":"Button links to (empty = drop grid below)"}
+],"presets":[{"name":"HC · Hero"}]}
+{% endschema %}

@@ -1,0 +1,12 @@
+<section class="sec" id="about" aria-label="Brand essence">
+  <p class="mono" style="color:var(--muted);margin:0 0 24px">Brand essence</p>
+  <p class="mani" id="mani">{{ section.settings.text }}</p>
+  <div class="mani-meta mono"><span>For <b>Gen Z trendsetters</b></span><span><b>Culture shifters</b></span><span><b>Creators &amp; collectors</b></span></div>
+</section>
+
+
+{% schema %}
+{"name":"HC · Manifesto","settings":[
+ {"type":"textarea","id":"text","label":"Manifesto (words light up as you scroll)","default":"HypeCartel is a streetwear label built for the bold. Underground energy, modern design. Pieces that speak louder than words."}
+],"presets":[{"name":"HC · Manifesto"}]}
+{% endschema %}

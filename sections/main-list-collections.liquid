@@ -1,0 +1,5 @@
+<section class="sec" aria-labelledby="lcH">
+  <div class="shop-h"><div><p class="kicker mono">Every channel</p><h1 class="head" id="lcH">Channels</h1></div></div>
+  <ol class="tindex">{%- for c in collections -%}{%- if c.products_count > 0 -%}<li><a class="trow" href="{{ c.url }}"><span class="tn mono">CH.{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span><span class="tt head">{{ c.title }}</span><span class="tm2 mono">{{ c.products_count }} pieces</span><span class="tp mono">→</span></a></li>{%- endif -%}{%- endfor -%}</ol>
+</section>
+{% schema %}{"name":"HC · Channels list","settings":[]}{% endschema %}

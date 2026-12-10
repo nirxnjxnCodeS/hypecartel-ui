@@ -1,0 +1,8 @@
+<footer class="foot">
+  <div class="foot-row mono"><a href="{{ routes.root_url }}">{{ shop.name }}</a><span>Own the culture.</span><span>Est. 2024</span><span>Worldwide</span><span>34.0522° N, 118.2437° W</span></div>
+  <div class="giant display" aria-hidden="true">HYPE<span class="s" id="egg" title="Tap me 5 times">✦</span>CARTEL</div>
+  <p class="note">{% for link in linklists.footer.links %}<a href="{{ link.url }}">{{ link.title }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}{% if linklists.footer.links.size > 0 %} · {% endif %}© {{ "now" | date: "%Y" }} {{ shop.name }}</p>
+</footer>
+{% schema %}
+{"name":"HC · Footer","settings":[]}
+{% endschema %}

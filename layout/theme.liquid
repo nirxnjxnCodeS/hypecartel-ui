@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E0E0D">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <link rel="icon" href="{{ 'hc-favicon.svg' | asset_url }}" type="image/svg+xml">
+  <title>{{ page_title }}{% if current_page != 1 %} · Page {{ current_page }}{% endif %}{% unless page_title contains shop.name %} · {{ shop.name }}{% endunless %}</title>
+  {% if page_description %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Urbanist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  {{ 'hc-base.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-tokens.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-intro.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-header.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-hero.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-channels.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-wall.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-shop.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-home.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-india.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-motion.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-mobile.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-interactions.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-discovery.css' | asset_url | stylesheet_tag }}
+  {{ 'hc-theme.css' | asset_url | stylesheet_tag }}
+  <script>
+    window.HC_SETTINGS = { freeShippingOver: {{ settings.free_shipping_over | default: 999 }} };
+    window.HC_ASSETS = {
+      {%- assign imgs = 'hoodie.jpg,hoodie-alt.jpg,tee.jpg,tee-alt.jpg,cargo-pant.jpg,cargo-pant-alt.jpg,cap.jpg,cap-alt.jpg,lookbook-hero.jpg,lookbook-interior.jpg,lookbook-store.jpg,packaging.jpg' | split: ',' -%}
+      {%- for i in imgs %}{{ i | json }}: {{ i | asset_url | json }}{% unless forloop.last %},{% endunless %}{% endfor -%}
+    };
+  </script>
+  {{ content_for_header }}
+</head>
+<body class="{% if template.name == 'index' %}home{% else %}go inner{% endif %} t-{{ template.name }}">
+<div class="progress" id="progress"></div>
+<div class="grain" id="grain" aria-hidden="true"></div>
+<canvas class="spark" id="spark" aria-hidden="true"></canvas>
+{% if template.name == 'index' %}
+<!-- PRELOADER -->
+<div class="pre" id="pre" role="status" aria-label="Loading">
+  <div class="pre-mid">
+    <div class="stack" id="stack"></div>
+    <div class="mini display" id="mini" aria-hidden="true"></div>
+  </div>
+  <div class="pre-skip mono"><span>34.0522° N, 118.2437° W</span><span>Click to skip</span></div>
+</div>
+
+{% endif %}
+<!-- CURSOR -->
+<div class="cur" id="cur" aria-hidden="true">
+  <div class="rot" id="rot"><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i></div>
+  <i class="dot"></i>
+  <span class="read mono" id="read">LOCK</span>
+  <div class="blob">COP IT ↗</div>
+</div>
+
+<!-- HEADER -->
+<header class="hdr" id="hdr">
+  <a href="{{ routes.root_url }}" class="logo display" aria-label="{{ shop.name | escape }} home">H<i>C</i></a>
+  <button class="menu-btn mono" id="menuBtn" aria-expanded="false" aria-controls="menu"><span class="bars"><i></i><i></i></span><span class="lbl" id="menuLbl">Menu</span></button>
+  <div class="hdr-r">
+    <a href="{{ routes.all_products_collection_url }}" class="shop-link">Shop</a>
+    <a href="{{ routes.cart_url }}" class="bag" id="bag" data-open-bag>Bag (<span id="bagN" data-cart-count>{{ cart.item_count }}</span>)</a>
+  </div>
+</header>
+<!-- MENU -->
+<div class="menu" id="menu" data-lenis-prevent aria-hidden="true">
+  <div class="menu-prev" id="menuPrev"></div>
+  <nav aria-label="Main">
+    <a href="{{ routes.collections_url }}/wear" class="head" data-img="{{ 'hoodie.jpg' | asset_url }}"><small>CH.01</small>Wear</a>
+    <a href="{{ routes.collections_url }}/wall" class="head" data-img="{{ 'lookbook-hero.jpg' | asset_url }}"><small>CH.02</small>Wall</a>
+    <a href="{{ routes.collections_url }}/wax" class="head" data-img="{{ 'lookbook-interior.jpg' | asset_url }}"><small>CH.03</small>Wax</a>
+    <a href="{{ routes.collections_url }}/objects" class="head" data-img="{{ 'lookbook-store.jpg' | asset_url }}"><small>CH.04</small>Objects</a>
+    <a href="{{ routes.all_products_collection_url }}" class="head" data-img="{{ 'tee.jpg' | asset_url }}"><small>ALL</small>Shop all</a>
+    <a href="{{ routes.root_url }}pages/archive" class="head" data-img="{{ 'lookbook-store.jpg' | asset_url }}"><small>ARC</small>Archive</a>
+    <a href="{{ routes.root_url }}#tune" class="head" data-img="{{ 'tee.jpg' | asset_url }}"><small>TX</small>Tune in</a>
+  </nav>
+  <div class="menu-foot mono"><span><a href="{{ routes.account_url }}">Account</a> · <a href="{{ routes.cart_url }}" data-open-bag>Bag</a></span><span>Instagram · TikTok</span><span>34.0522° N, 118.2437° W</span></div>
+</div>
+
+<div id="page">
+<main id="top">
+{{ content_for_layout }}
+</main>
+{% section 'hc-footer' %}
+</div>
+
+<nav class="bnav" aria-label="Quick">
+  <a href="{{ routes.root_url }}" data-nav="home"{% if template.name == 'index' %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+  <a href="{{ routes.all_products_collection_url }}" data-nav="shop"{% if template.name == 'collection' or template.name == 'product' %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Shop</a>
+  <a href="{{ routes.root_url }}#wall" data-nav="wall"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12"/><path d="M7 8h4v5H7zM13 8h4v3h-4zM3 20h18"/></svg>Wall</a>
+  <button type="button" id="bnBag" class="bc" data-open-bag><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>Bag<b data-cart-count data-n="{{ cart.item_count }}">{{ cart.item_count }}</b></button>
+</nav>
+{% if template.name == 'product' %}<div class="sbuy" id="sbuy" aria-hidden="true"><div><b id="sbN"></b><span class="mono" id="sbP"></span></div><button class="add" id="sbAdd" type="button">Add to bag <span>+</span></button></div>
+{% endif %}
+<div class="bag-scrim" id="bagScrim" hidden></div>
+<aside class="bagd" id="bagD" hidden aria-label="Bag">
+  <div class="bagd-h"><h2 class="head">Bag <sup class="mono" id="bagCountD" style="font-size:12px">{{ cart.item_count }}</sup></h2><button class="chip-btn" id="bagClose">Close ×</button></div>
+  <ul id="bagList" data-lenis-prevent></ul>
+  <div class="bagd-f"><div class="ship"><p id="shipMsg">Free shipping on orders over ₹{{ settings.free_shipping_over }}</p><i><b id="shipFill" style="width:0"></b></i></div><div class="row"><span class="mono" style="color:var(--muted)">Subtotal</span><b id="bagSub">{{ cart.total_price | money_without_trailing_zeros }}</b></div><p class="upi">Prices include GST. Shipping, UPI, cards and cash on delivery are chosen at checkout.</p><div class="pay mono"><span>UPI</span><span>GPay</span><span>PhonePe</span><span>Cards</span><span>COD</span></div><button class="add" id="bagCheckout">Checkout <span>→</span></button></div>
+</aside>
+{{ 'hc-cart.js' | asset_url | script_tag }}
+{% if template.name == 'index' %}{{ 'hc-home.js' | asset_url | script_tag }}{% else %}{{ 'hc-site.js' | asset_url | script_tag }}{% endif %}
+{% if template.name == 'product' %}{{ 'hc-product.js' | asset_url | script_tag }}{% endif %}
+{% if template.name == 'collection' %}{{ 'hc-collection.js' | asset_url | script_tag }}{% endif %}
+{% if template.suffix == 'archive' %}{{ 'hc-archive.js' | asset_url | script_tag }}{% endif %}
+</body>
+</html>

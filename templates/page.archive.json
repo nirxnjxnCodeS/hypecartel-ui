@@ -1,0 +1,11 @@
+{
+  "sections": {
+    "main": {
+      "type": "hc-archive",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

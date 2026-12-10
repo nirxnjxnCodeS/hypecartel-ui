@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hc-hero",
+      "settings": {
+        "cta_label": "Shop Drop 001"
+      }
+    },
+    "marquee": {
+      "type": "hc-marquee",
+      "settings": {}
+    },
+    "channels": {
+      "type": "hc-channels",
+      "settings": {}
+    },
+    "drop": {
+      "type": "hc-drop",
+      "settings": {}
+    },
+    "marquee_alt": {
+      "type": "hc-marquee-alt",
+      "settings": {}
+    },
+    "wall": {
+      "type": "hc-wall",
+      "settings": {}
+    },
+    "about": {
+      "type": "hc-about",
+      "settings": {}
+    },
+    "tune": {
+      "type": "hc-tune",
+      "settings": {}
+    }
+  },
+  "order": [
+    "hero",
+    "marquee",
+    "channels",
+    "drop",
+    "marquee_alt",
+    "wall",
+    "about",
+    "tune"
+  ]
+}
