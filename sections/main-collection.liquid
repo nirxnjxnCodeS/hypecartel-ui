@@ -15,14 +15,17 @@
     <div class="shop-h"><div><p class="kicker mono" id="shopKick">{% if collection.handle == 'all' %}All channels{% else %}Channel{% endif %}</p><h1 class="head" id="shopTitle">{% if collection.handle == 'all' %}Shop{% else %}{{ collection.title }}{% endif %}</h1>{% if collection.description != blank %}<div id="shopDesc">{{ collection.description }}</div>{% endif %}</div><span class="mono" id="shopCount" style="color:var(--muted)">{{ collection.products_count }} {% if collection.products_count == 1 %}piece{% else %}pieces{% endif %}</span></div>
 
     <nav class="stabs" id="shopTabs" aria-label="Channels">
-      <a href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} aria-current="page"{% endif %}>All</a>
-      {%- for h in section.settings.channels -%}<a href="{{ h.url }}"{% if collection.handle == h.handle %} aria-current="page"{% endif %}>{{ h.title }}</a>{%- endfor -%}
+      <a href="{{ routes.all_products_collection_url }}" class="stab head" aria-current="{% if collection.handle == 'all' %}true{% else %}false{% endif %}">All<sup class="mono">{{ collections.all.products_count }}</sup></a>
+      {%- if section.settings.channels.size > 0 -%}{%- assign chs = section.settings.channels -%}{%- else -%}{%- assign chs = 'wear,wall,wax,objects' | split: ',' -%}{%- endif -%}
+      {%- for h in chs -%}{%- if h.handle -%}{%- assign c = h -%}{%- else -%}{%- assign c = collections[h] -%}{%- endif -%}
+        {%- if c and c.products_count > 0 -%}<a href="{{ c.url }}" class="stab head" aria-current="{% if collection.handle == c.handle %}true{% else %}false{% endif %}">{{ c.title }}<sup class="mono">{{ c.products_count }}</sup></a>{%- endif -%}
+      {%- endfor -%}
     </nav>
 
     <div class="shop-tools">
       <div class="chips" id="shopTypes" role="group" aria-label="Type">
         {%- if type_list.size > 1 -%}
-          <button class="chip-btn" data-t="all" aria-pressed="true">All</button>
+          <button class="chip-btn" data-t="all" aria-pressed="true">All types</button>
           {%- for t in type_list -%}{%- assign tt = t | split: '|' -%}<button class="chip-btn" data-t="{{ tt[0] }}" aria-pressed="false">{{ tt[1] }}</button>{%- endfor -%}
         {%- endif -%}
       </div>

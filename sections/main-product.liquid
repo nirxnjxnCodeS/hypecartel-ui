@@ -36,7 +36,7 @@
         {%- else -%}
           <div class="gslide photo" data-media-id="0">{{ 'product-1' | placeholder_svg_tag: 'ph' }}</div>
         {%- endfor -%}
-        <span class="pnum mono">{{ cv.sku | default: 'HC' }}</span>
+        <span class="pnum mono">{% if cv.sku != blank and cv.sku.size <= 14 %}{{ cv.sku }}{% else %}{{ product.type | default: 'HC' }}{% endif %}</span>
       </div>
       {%- if product.media.size > 1 -%}
       <div class="gal-thumbs" role="tablist">
@@ -46,7 +46,7 @@
     </div>
 
     <div class="info">
-      <p class="kicker mono">{% if coll %}{{ coll.title }} · {% endif %}{{ section.settings.tx }}{% if cv.sku != blank %} · {{ cv.sku }}{% endif %}</p>
+      <p class="kicker mono">{% if coll %}{{ coll.title }} · {% endif %}{{ section.settings.tx }}{% if cv.sku != blank and cv.sku.size <= 14 %} · {{ cv.sku }}{% endif %}</p>
       <h1 class="head pd-title">{{ product.title }}</h1>
       <p class="pd-price"><b id="pdPrice">{{ cv.price | money_without_trailing_zeros }}</b> <s class="mono" id="pdCompare"{% unless cv.compare_at_price > cv.price %} hidden{% endunless %}>{{ cv.compare_at_price | money_without_trailing_zeros }}</s>{% unless product.available %}<span class="soon mono">Sold out</span>{% endunless %}</p>
       <p class="tax mono">Incl. of all taxes</p>
