@@ -1,9 +1,22 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
       "type": "hc-hero",
       "settings": {
-        "cta_label": "Shop Drop 001"
+        "hotspot_1": "",
+        "hotspot_2": "",
+        "hotspot_3": "",
+        "cta_label": "Shop Drop 001",
+        "cta_collection": ""
       }
     },
     "marquee": {
@@ -12,11 +25,21 @@
     },
     "channels": {
       "type": "hc-channels",
-      "settings": {}
+      "settings": {
+        "wear": "",
+        "wall": "",
+        "wax": "",
+        "objects": ""
+      }
     },
     "drop": {
       "type": "hc-drop",
-      "settings": {}
+      "settings": {
+        "collection": "wall",
+        "kicker": "CH.01 Wear · Transmission 001",
+        "heading": "TX-001",
+        "text": "Built for the loud ones. When it's gone, it's gone."
+      }
     },
     "marquee_alt": {
       "type": "hc-marquee-alt",
@@ -28,11 +51,16 @@
     },
     "about": {
       "type": "hc-about",
-      "settings": {}
+      "settings": {
+        "text": "HypeCartel is a streetwear label built for the bold. Underground energy, modern design. Pieces that speak louder than words."
+      }
     },
     "tune": {
       "type": "hc-tune",
-      "settings": {}
+      "settings": {
+        "kicker": "Next: TX-002",
+        "text": "Early access to every transmission: new drops, wall pieces and restocks. No spam."
+      }
     }
   },
   "order": [
