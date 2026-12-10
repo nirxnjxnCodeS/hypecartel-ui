@@ -9,6 +9,9 @@
   "scripts": {
     "dev": "node scripts/dev-server.js",
     "start": "node scripts/dev-server.js",
-    "static": "npx --yes serve -l 5173 ."
+    "static": "npx --yes serve -l 5173 .",
+    "ship": "sh shopify-theme/build-css.sh && git add shopify-theme && (git diff --cached --quiet || git commit -m 'theme: update') && git push && git subtree push --prefix shopify-theme origin shopify-live",
+    "theme:dev": "shopify theme dev --path shopify-theme --store hypecartel-dev.myshopify.com",
+    "theme:push": "sh shopify-theme/build-css.sh && shopify theme push --path shopify-theme --theme 191497208035"
   }
 }
