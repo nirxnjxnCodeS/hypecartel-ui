@@ -78,6 +78,7 @@
 {% section 'hc-footer' %}
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT">Added</span><span class="mono" id="toastB"></span></div>
 <nav class="bnav" aria-label="Quick">
   <a href="{{ routes.root_url }}" data-nav="home"{% if template.name == 'index' %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
   <a href="{{ routes.all_products_collection_url }}" data-nav="shop"{% if template.name == 'collection' or template.name == 'product' %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Shop</a>
